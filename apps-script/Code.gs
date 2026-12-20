@@ -20,18 +20,12 @@ const DASHBOARD_KEY = 'GANTI-KUNCI-INI';
 
 const NAMA_SHEET = 'Respon';
 
-// Urutan kolom – HARUS sama dengan "id" di config.js
+// Urutan kolom – HARUS sama dengan "id" di config.js (survei anonim, tanpa nama)
 const KOLOM = [
   ['timestamp', 'Timestamp'],
-  ['nama', 'Nama'],
-  ['mess_area', 'Mess Area'],
+  ['mess_area', 'Mess'],
   ['lokasi_kerja', 'Lokasi Kerja'],
-  ['catering_rasa', 'Catering – Rasa makanan'],
-  ['catering_variasi', 'Catering – Variasi menu'],
-  ['catering_waktu', 'Catering – Ketepatan waktu pengiriman makanan'],
-  ['catering_kualitas', 'Catering – Kualitas makanan'],
-  ['catering_penampilan', 'Catering – Penampilan makanan'],
-  ['komentar_catering', 'Komentar Jasa Catering'],
+  ['sudah_isi_catering', 'Sudah Isi Survei Catering'],
   ['laundry_kebersihan', 'Laundry – Kebersihan'],
   ['laundry_kerapian', 'Laundry – Kerapian'],
   ['laundry_waktu', 'Laundry – Ketepatan waktu pelayanan'],
@@ -42,22 +36,21 @@ const KOLOM = [
   ['hk_pelayanan', 'Housekeeping – Pelayanan'],
   ['komentar_housekeeping', 'Komentar Jasa Housekeeping']
 ];
-const WAJIB_TEKS = ['nama', 'mess_area', 'lokasi_kerja'];
+const MESS = ['Diamond', 'Emerald', 'Kalimaya', 'Ruby', 'Topaz', 'Zamrud', 'Saphire'];
 
 function siapkanSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(NAMA_SHEET);
   if (!sh) sh = ss.insertSheet(NAMA_SHEET);
-  sh.getRange(1, 1, 1, KOLOM.length).setValues([KOLOM.map(function (k) { return k[1]; })])
-    .setFontWeight('bold').setBackground('#12355b').setFontColor('#ffffff').setWrap(true);
+  if (sh.getLastRow() < 2) sh.insertRowsAfter(1, 1);
+  // Baris 1 = judul kolom, baris 2 (tersembunyi) = id kolom yang dibaca dashboard
+  const lebar = Math.max(sh.getLastColumn(), KOLOM.length);
+  sh.getRange(1, 1, 2, lebar).clearContent();
+  sh.getRange(1, 1, 2, KOLOM.length).setValues([KOLOM.map(function (k) { return k[1]; }), KOLOM.map(function (k) { return k[0]; })]);
+  sh.getRange(1, 1, 1, lebar).setFontWeight('bold').setBackground('#12355b').setFontColor('#ffffff').setWrap(true);
   sh.setFrozenRows(1);
-  // baris 2 tersembunyi menyimpan id kolom (dipakai saat membaca data)
-  if (sh.getLastRow() < 2 || sh.getRange(2, 1).getValue() !== 'timestamp') {
-    sh.insertRowAfter(1);
-    sh.getRange(2, 1, 1, KOLOM.length).setValues([KOLOM.map(function (k) { return k[0]; })]);
-  }
   sh.hideRows(2);
-  Logger.log('✅ Sheet "' + NAMA_SHEET + '" siap. Lanjut: Terapkan → Deployment baru → Aplikasi web.');
+  Logger.log('✅ Sheet "' + NAMA_SHEET + '" siap (' + KOLOM.length + ' kolom).');
 }
 
 function keluaran_(obj) {
@@ -71,16 +64,13 @@ function doPost(e) {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (d.website) return keluaran_({ ok: true }); // jebakan bot
 
-    for (let i = 0; i < WAJIB_TEKS.length; i++) {
-      if (!String(d[WAJIB_TEKS[i]] || '').trim()) return keluaran_({ ok: false, pesan: 'Kolom ' + WAJIB_TEKS[i] + ' wajib diisi' });
-    }
+    if (MESS.indexOf(String(d.mess_area)) < 0) return keluaran_({ ok: false, pesan: 'Mess tidak valid' });
+    if (['Sudah', 'Belum'].indexOf(String(d.sudah_isi_catering)) < 0) return keluaran_({ ok: false, pesan: 'Pilihan survei catering tidak valid' });
     const baris = KOLOM.map(function (k) {
       const id = k[0];
       if (id === 'timestamp') return new Date();
       const v = d[id];
-      if (/^(catering|laundry|hk)_/.test(id)) {
-        // Out Camp (mess_area "-") tidak menilai Laundry & Housekeeping
-        if (/^(laundry|hk)_/.test(id) && String(d.mess_area).trim() === '-' && (v === '' || v == null)) return '';
+      if (/^(laundry|hk)_/.test(id)) {
         const n = Number(v);
         if (!(n >= 1 && n <= 5)) throw new Error('Nilai ' + id + ' harus 1–5');
         return n;

@@ -46,27 +46,23 @@
   }
 
   function isiContohDemo(n) {
-    const lokasi = ['Pit', 'Mainshop', 'Office T300', 'Hauling'];
-    const mess = (C.MESS || []).concat(['-']);
+    const lokasi = ['Pit', 'Mainshop', 'Office T300', 'Hauling', ''];
     const komen = {
-      komentar_catering: ['Menu kadang berulang', 'Rasa sudah enak', 'Tambah buah segar', ''],
-      komentar_laundry: ['Baju kadang telat kembali', '', 'Sudah rapi'],
+      komentar_laundry: ['Baju kadang telat kembali', '', 'Sudah rapi', 'Pewangi kurang'],
       komentar_housekeeping: ['Kamar bersih', '', 'Toilet perlu lebih sering dicek']
     };
+    const pola = { laundry: [3, 3, 4, 2, 4], housekeeping: [4, 5, 4, 5, 4] };
     const arr = bacaDemo();
-    const pola = { catering: [3, 4, 4, 5, 4], laundry: [3, 3, 4, 2, 4], housekeeping: [4, 5, 4, 5, 4] };
     for (let i = 0; i < n; i++) {
       const tgl = new Date(); tgl.setDate(tgl.getDate() - Math.floor(Math.random() * 75));
-      const j = { timestamp: tgl.toISOString(), nama: 'Responden ' + (arr.length + 1),
-                  mess_area: mess[i % mess.length], lokasi_kerja: lokasi[i % lokasi.length] };
+      const j = { timestamp: tgl.toISOString(), mess_area: C.MESS[i % C.MESS.length],
+                  lokasi_kerja: lokasi[i % lokasi.length], sudah_isi_catering: i % 3 ? 'Sudah' : 'Belum' };
       C.LAYANAN.forEach(function (l) {
-        if (l.khususMess && j.mess_area === '-') {
-          l.butir.forEach(function (b) { j[b.id] = ''; }); j[l.komentar] = ''; return;
-        }
+        const p = pola[l.id] || [3, 4, 4, 5, 4];
         l.butir.forEach(function (b, k) {
-          const p = pola[l.id]; j[b.id] = Math.max(1, Math.min(5, p[(i + k) % p.length] + (Math.random() < .2 ? -1 : 0)));
+          j[b.id] = Math.max(1, Math.min(5, p[(i + k) % p.length] + (Math.random() < .2 ? -1 : 0)));
         });
-        const ks = komen[l.komentar]; j[l.komentar] = ks[(i + 1) % ks.length];
+        const ks = komen[l.komentar] || ['']; j[l.komentar] = ks[(i + 1) % ks.length];
       });
       arr.push(j);
     }

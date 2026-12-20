@@ -13,30 +13,23 @@ window.SURVEI = {
   PEMBUKA: [
     'Suatu kebanggaan bagi kami dapat memberikan pelayanan jasa kepada {PELANGGAN} di {LOKASI}.',
     'Dalam upaya meningkatkan pelayanan yang kami berikan kepada pelanggan, kami mohon Bapak/Ibu agar meluangkan waktu untuk mengisi formulir survei berikut ini.',
-    'Atas waktu dan perhatian yang diberikan, kami mengucapkan banyak terima kasih.'
+    'Survei bersifat ANONIM – Bapak/Ibu tidak perlu menuliskan nama. Atas waktu dan perhatian yang diberikan, kami mengucapkan banyak terima kasih.'
   ],
 
-  // Pilihan Mess Area (ubah sesuai nama mess di lokasi).
-  // Penghuni mess akan mengisi Catering + Laundry + Housekeeping; Out Camp hanya Catering.
+  // Survei Kepuasan Catering memakai Google Form yang sudah berjalan (terpisah, anonim).
+  LINK_SURVEI_CATERING: 'https://docs.google.com/forms/d/e/1FAIpQLSf32-gK47HTw3QUNj6lx6A3BSh9QCUKjYVhOttPdDwqDaniFw/viewform',
+  // Dashboard/analisis Catering (Google Sheet hasil survei catering) – hanya bisa dibuka akun yang diberi akses.
+  LINK_DASHBOARD_CATERING: 'https://docs.google.com/spreadsheets/d/1ppE4R2dDKCGqrLWF5baDm3XKEjOmol1-yE8Qc9ijgs0/edit',
+
+  // Survei Laundry & Housekeeping khusus penghuni mess
   MESS: ['Diamond', 'Emerald', 'Kalimaya', 'Ruby', 'Topaz', 'Zamrud', 'Saphire'],
-  LABEL_OUT_CAMP: 'Non-mess / Out Camp (tidak tinggal di mess)',
 
   SKALA: ['Tidak Memuaskan', 'Kurang Memuaskan', 'Cukup Memuaskan', 'Memuaskan', 'Sangat Memuaskan'],
 
   // Layanan & butir penilaian. "id" dipakai sebagai nama kolom di Google Sheet – jangan diubah setelah survei berjalan.
   LAYANAN: [
     {
-      id: 'catering', nama: 'Pelayanan Jasa Catering', komentar: 'komentar_catering',
-      butir: [
-        { id: 'catering_rasa', nama: 'Rasa makanan' },
-        { id: 'catering_variasi', nama: 'Variasi menu' },
-        { id: 'catering_waktu', nama: 'Ketepatan waktu pengiriman makanan' },
-        { id: 'catering_kualitas', nama: 'Kualitas makanan' },
-        { id: 'catering_penampilan', nama: 'Penampilan makanan' }
-      ]
-    },
-    {
-      id: 'laundry', nama: 'Jasa Laundry', komentar: 'komentar_laundry', khususMess: true,
+      id: 'laundry', nama: 'Jasa Laundry', komentar: 'komentar_laundry',
       butir: [
         { id: 'laundry_kebersihan', nama: 'Kebersihan laundry' },
         { id: 'laundry_kerapian', nama: 'Kerapian laundry' },
@@ -44,7 +37,7 @@ window.SURVEI = {
       ]
     },
     {
-      id: 'housekeeping', nama: 'Jasa Housekeeping', komentar: 'komentar_housekeeping', khususMess: true,
+      id: 'housekeeping', nama: 'Jasa Housekeeping', komentar: 'komentar_housekeeping',
       butir: [
         { id: 'hk_kebersihan', nama: 'Kebersihan housekeeping' },
         { id: 'hk_kerapian', nama: 'Kerapian housekeeping' },

@@ -1,20 +1,22 @@
 # Survei Kepuasan Pelanggan – PT. Patra Supplies and Services
 
-Aplikasi web survei kepuasan layanan **Catering, Laundry, dan Housekeeping** untuk PT BUMA di Site PT BUMA Adaro (mess Diamond, Emerald, Kalimaya, Ruby, Topaz, Zamrud, Saphire). Halaman web dihosting gratis di **GitHub Pages**, dan jawaban disimpan ke **Google Sheet** lewat Google Apps Script.
+Aplikasi web survei kepuasan pelanggan untuk **PT BUMA – Site PT BUMA Adaro**. Survei bersifat **anonim**.
+
+| Survei | Untuk | Tempat |
+|---|---|---|
+| Kepuasan **Catering** | Semua karyawan (prasmanan & pack meal) | Google Form yang sudah berjalan, beserta analisis SWOT/BCG/BSC di Google Sheet-nya |
+| **Laundry & Housekeeping** | Penghuni mess: Diamond, Emerald, Kalimaya, Ruby, Topaz, Zamrud, Saphire | Aplikasi web ini |
+
+Halaman awal menampilkan **menu pilihan survei**, jadi kedua survei bisa diisi terpisah. Form Laundry & Housekeeping menanyakan "Sudah mengisi survei catering?". Kalau jawabannya belum, responden diberi tautan ke survei catering.
+
+**Tautan khusus**
+- `…/?dari=catering` → langsung ke form Laundry & Housekeeping dengan "Sudah" terpilih. Tautan ini dipasang di pesan konfirmasi Google Form catering.
+- `…/?survei=mess` → langsung ke form Laundry & Housekeeping.
 
 | Halaman | Isi |
 |---|---|
-| `index.html` | Formulir survei untuk responden (ramah HP) |
-| `dashboard.html` | Dashboard: Indeks Kepuasan, grafik, SWOT, resume, komentar, ekspor CSV, cetak PDF |
-
-```
-survei-patra/
-├── index.html          ← formulir survei
-├── dashboard.html      ← dashboard hasil
-├── config.js           ← SATU-SATUNYA file yang perlu diubah
-├── assets/             ← tampilan, penyimpanan data, Chart.js
-└── apps-script/Code.gs ← backend (ditempel ke Google Apps Script, bukan GitHub)
-```
+| `index.html` | Menu survei + formulir Laundry & Housekeeping (ramah HP) |
+| `dashboard.html` | Dashboard Laundry & Housekeeping: Indeks Kepuasan, grafik, SWOT, resume, rekap per mess, komentar, ekspor CSV, cetak PDF |
 
 ## Langkah 1 – Siapkan Google Sheet (penyimpanan jawaban)
 
@@ -35,13 +37,7 @@ SCRIPT_URL: 'https://script.google.com/macros/s/XXXX/exec',
 
 Judul, nama pelanggan, lokasi, dan butir penilaian juga diatur di file ini.
 
-**Daftar mess** diatur di bagian `MESS` (sudah diisi: Diamond, Emerald, Kalimaya, Ruby, Topaz, Zamrud, Saphire).
-
-Alur pengisian formulir:
-- Responden **memilih Mess Area terlebih dahulu**.
-- **Penghuni mess** menilai Catering, Laundry, dan Housekeeping (12 butir).
-- **Non-mess / Out Camp** hanya menilai Catering (5 butir); bagian Laundry dan Housekeeping disembunyikan.
-- Di dashboard, rata-rata Laundry dan Housekeeping dihitung hanya dari penghuni mess.
+Daftar mess (`MESS`), tautan survei catering (`LINK_SURVEI_CATERING`), dan tautan dashboard catering (`LINK_DASHBOARD_CATERING`) juga diatur di file ini. Daftar mess juga ada di `apps-script/Code.gs`, jadi ubah di kedua tempat.
 
 ## Langkah 3 – Upload ke GitHub dan aktifkan GitHub Pages
 

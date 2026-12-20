@@ -4,20 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Dashboard Survei Kepuasan Pelanggan</title>
+  <title>Dashboard Survei Laundry & Housekeeping</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <header class="kop">
     <div class="wrap lebar">
       <p class="merek">PT. Patra Supplies and Services · Dashboard</p>
-      <h1 id="judul">Dashboard Survei Kepuasan Pelanggan</h1>
+      <h1 id="judul">Dashboard Survei Laundry &amp; Housekeeping</h1>
       <p class="sub" id="subjudul"></p>
       <div class="aksi-kop no-print">
         <button class="tombol sekunder kecil" id="btnMuat">↻ Muat ulang</button>
         <button class="tombol sekunder kecil" id="btnCsv">⬇ Ekspor CSV</button>
         <button class="tombol sekunder kecil" onclick="window.print()">🖨 Cetak / PDF</button>
         <a class="tombol sekunder kecil" href="index.html">Buka formulir</a>
+        <a class="tombol sekunder kecil" id="lDashCatering" target="_blank" rel="noopener">Dashboard Catering ↗</a>
       </div>
     </div>
   </header>
@@ -43,8 +44,8 @@
 
       <section class="card filter no-print">
         <div class="f"><label for="fBulan">Periode</label><select id="fBulan"></select></div>
+        <div class="f"><label for="fMess">Mess</label><select id="fMess"></select></div>
         <div class="f"><label for="fLokasi">Lokasi kerja</label><select id="fLokasi"></select></div>
-        <div class="f"><label for="fMess">Mess area</label><select id="fMess"></select></div>
       </section>
       <p class="kaki" id="infoFilter" style="text-align:left;margin-top:10px"></p>
 
@@ -79,7 +80,7 @@
 
         <section class="card" id="kartuTren">
           <h2>Tren Bulanan</h2>
-          <p class="ket">Rata-rata skor tiap layanan per bulan (mengikuti filter lokasi dan mess).</p>
+          <p class="ket">Rata-rata skor tiap layanan per bulan (mengikuti filter mess dan lokasi).</p>
           <div class="chart-box"><canvas id="cTren" aria-label="Tren bulanan per layanan"></canvas></div>
         </section>
 
@@ -95,7 +96,7 @@
         </section>
 
         <section class="card">
-          <h2>Rekap per Lokasi Kerja</h2>
+          <h2>Rekap per Mess</h2>
           <div class="tabel-scroll"><table id="tLokasi"></table></div>
         </section>
 
@@ -109,7 +110,7 @@
 
         <section class="card no-print">
           <h2>Data Jawaban</h2>
-          <p class="ket">Berisi nama responden – bagikan dengan hati-hati.</p>
+          <p class="ket">Jawaban anonim (tanpa nama responden).</p>
           <div class="tabel-scroll"><table id="tData"></table></div>
         </section>
       </div>
@@ -140,7 +141,8 @@
     const grafik = {};
     function gambar(id, cfg) { if (grafik[id]) grafik[id].destroy(); grafik[id] = new Chart(document.getElementById(id), cfg); }
 
-    $('#subjudul').textContent = C.PELANGGAN + ' · ' + C.LOKASI;
+    $('#subjudul').textContent = C.PELANGGAN + ' · ' + C.LOKASI + ' · khusus penghuni mess';
+    if (C.LINK_DASHBOARD_CATERING) $('#lDashCatering').href = C.LINK_DASHBOARD_CATERING; else $('#lDashCatering').hidden = true;
     let DATA = [];
     let kunci = '';
     try { kunci = sessionStorage.getItem('kunci_dashboard') || ''; } catch (e) { kunci = ''; }
@@ -161,7 +163,7 @@
       o._t = r.timestamp ? new Date(r.timestamp) : null;
       o._bulan = o._t && !isNaN(o._t) ? o._t.getFullYear() + '-' + String(o._t.getMonth() + 1).padStart(2, '0') : '';
       semuaButir.forEach((b) => { const v = Number(r[b.id]); o[b.id] = v >= 1 && v <= 5 ? v : null; });
-      ['nama', 'mess_area', 'lokasi_kerja'].forEach((k) => { o[k] = String(r[k] == null ? '' : r[k]).trim(); });
+      ['mess_area', 'lokasi_kerja', 'sudah_isi_catering'].forEach((k) => { o[k] = String(r[k] == null ? '' : r[k]).trim(); });
       return o;
     }
     const labelBulan = (k) => { const p = k.split('-'); return BULAN[Number(p[1]) - 1] + ' ' + p[0]; };
@@ -175,7 +177,7 @@
       const unik = (k) => Array.from(new Set(DATA.map((r) => r[k]).filter(Boolean))).sort();
       pilih($('#fBulan'), unik('_bulan').reverse(), labelBulan);
       pilih($('#fLokasi'), unik('lokasi_kerja'));
-      pilih($('#fMess'), unik('mess_area'), (v) => v === '-' ? 'Non-mess / Out Camp' : v);
+      pilih($('#fMess'), unik('mess_area'));
       $('#fKomentar').innerHTML = '<option value="">Semua layanan</option>' + C.LAYANAN.map((l) => '<option value="' + l.id + '">' + esc(l.nama) + '</option>').join('');
     }
     function terfilter(abaikanBulan) {
@@ -228,9 +230,11 @@
         k('Jumlah responden', rows.length, 'orang') +
         k('Indeks Kepuasan', koma(indeks, 1) + '%', kategoriIndeks(indeks)) +
         k('Penilaian puas (4–5)', pct(puasAll), 'dari ' + semua.length + ' penilaian') +
+        k('Sudah isi survei catering', pct(rows.filter((r) => r.sudah_isi_catering === 'Sudah').length / rows.length),
+          rows.filter((r) => r.sudah_isi_catering === 'Belum').length + ' responden belum') +
         SL.map((s) => {
           const nResp = rows.filter((r) => s.l.butir.some((b) => r[b.id] != null)).length;
-          return k(s.l.nama.replace('Pelayanan ', ''), koma(s.mean), pct(s.puas) + ' puas · ' + nResp + ' responden' + (s.l.khususMess ? ' (penghuni mess)' : ''));
+          return k(s.l.nama.replace('Pelayanan ', ''), koma(s.mean), pct(s.puas) + ' puas · ' + nResp + ' responden');
         }).join('');
       function k(l, v, s) { return '<div class="k"><div class="l">' + esc(l) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>'; }
 
@@ -301,10 +305,11 @@
         SB.map((s) => '<tr><td>' + esc(s.b.layanan.nama.replace('Pelayanan ', '')) + '</td><td>' + esc(s.b.nama) + '</td><td class="num">' + s.n + '</td><td class="num">' + koma(s.mean) + '</td><td class="num">' + pct(s.puas) + '</td><td class="num">' + pct(s.tdk) + '</td><td>' + (s.kat ? '<span class="badge b-' + s.kat + '">' + NAMA_KAT[s.kat] + '</span>' : '–') + '</td></tr>').join('') + '</tbody>';
 
       // Tabel lokasi
-      const lokasi = Array.from(new Set(rows.map((r) => r.lokasi_kerja || '(kosong)'))).sort();
-      $('#tLokasi').innerHTML = '<thead><tr><th>Lokasi kerja</th><th class="num">Responden</th>' + C.LAYANAN.map((l) => '<th class="num">' + esc(l.nama.replace('Pelayanan ', '')) + '</th>').join('') + '<th class="num">Indeks</th></tr></thead><tbody>' +
+      const urutMess = (C.MESS || []);
+      const lokasi = Array.from(new Set(rows.map((r) => r.mess_area || '(kosong)'))).sort((a, b) => (urutMess.indexOf(a) + 99 * (urutMess.indexOf(a) < 0)) - (urutMess.indexOf(b) + 99 * (urutMess.indexOf(b) < 0)));
+      $('#tLokasi').innerHTML = '<thead><tr><th>Mess</th><th class="num">Responden</th>' + C.LAYANAN.map((l) => '<th class="num">' + esc(l.nama.replace('Pelayanan ', '')) + '</th>').join('') + '<th class="num">Indeks</th></tr></thead><tbody>' +
         lokasi.map((lk) => {
-          const rr = rows.filter((r) => (r.lokasi_kerja || '(kosong)') === lk);
+          const rr = rows.filter((r) => (r.mess_area || '(kosong)') === lk);
           const sl = C.LAYANAN.map((l) => statLayanan(rr, l)); const all = []; sl.forEach((s) => all.push.apply(all, s.v));
           return '<tr><td>' + esc(lk) + '</td><td class="num">' + rr.length + '</td>' + sl.map((s) => '<td class="num">' + koma(s.mean) + '</td>').join('') + '<td class="num">' + koma(rata(all) / 5 * 100, 1) + '%</td></tr>';
         }).join('') + '</tbody>';
@@ -313,7 +318,7 @@
       const slUrut = SL.filter((s) => s.mean != null).slice().sort((a, b) => b.mean - a.mean);
       const urut = SB.filter((s) => s.mean != null).slice().sort((a, b) => b.mean - a.mean);
       const p = [];
-      p.push('Survei diikuti <b>' + rows.length + ' responden</b>' + (tglAda.length ? ' (' + tglAda[0].toLocaleDateString('id-ID') + ' s.d. ' + tglAda[tglAda.length - 1].toLocaleDateString('id-ID') + ')' : '') +
+      p.push('Survei Laundry &amp; Housekeeping diikuti <b>' + rows.length + ' responden penghuni mess</b>' + (tglAda.length ? ' (' + tglAda[0].toLocaleDateString('id-ID') + ' s.d. ' + tglAda[tglAda.length - 1].toLocaleDateString('id-ID') + ')' : '') +
              '. Indeks Kepuasan keseluruhan <b>' + koma(indeks, 1) + '%</b> (kategori <b>' + kategoriIndeks(indeks) + '</b>), dengan ' + pct(puasAll) + ' penilaian berada pada skor Memuaskan–Sangat Memuaskan.');
       p.push('Layanan dengan nilai tertinggi adalah <b>' + esc(slUrut[0].l.nama) + '</b> (' + koma(slUrut[0].mean) + '), sedangkan terendah <b>' + esc(slUrut[slUrut.length - 1].l.nama) + '</b> (' + koma(slUrut[slUrut.length - 1].mean) + ').');
       p.push('Butir terbaik: <b>' + esc(urut[0].b.nama) + '</b> (' + koma(urut[0].mean) + '). Butir terendah: <b>' + esc(urut[urut.length - 1].b.nama) + '</b> (' + koma(urut[urut.length - 1].mean) + ').');
@@ -341,12 +346,12 @@
         const t = r[l.komentar];
         if ((!f || f === l.id) && t && String(t).trim().length > 1) list.push({ r: r, l: l, t: t });
       }));
-      $('#komentar').innerHTML = list.length ? list.map((x) => '<div class="km"><div class="meta">' + esc(x.l.nama.replace('Pelayanan ', '')) + ' · ' + esc(x.r.lokasi_kerja) +
+      $('#komentar').innerHTML = list.length ? list.map((x) => '<div class="km"><div class="meta">' + esc(x.l.nama.replace('Pelayanan ', '')) + ' · Mess ' + esc(x.r.mess_area) +
         (x.r._t && !isNaN(x.r._t) ? ' · ' + x.r._t.toLocaleDateString('id-ID') : '') + '</div>' + esc(x.t) + '</div>').join('') : '<p class="kosong">Belum ada komentar.</p>';
     }
 
     function kolomData() {
-      const kol = [['timestamp', 'Waktu'], ['nama', 'Nama'], ['mess_area', 'Mess Area'], ['lokasi_kerja', 'Lokasi Kerja']];
+      const kol = [['timestamp', 'Waktu'], ['mess_area', 'Mess'], ['lokasi_kerja', 'Lokasi Kerja'], ['sudah_isi_catering', 'Sudah isi survei catering']];
       C.LAYANAN.forEach((l) => { l.butir.forEach((b) => kol.push([b.id, b.nama])); kol.push([l.komentar, 'Komentar ' + l.nama.replace('Pelayanan ', '')]); });
       return kol;
     }
@@ -362,7 +367,7 @@
       const isi = [kol.map((c) => sel(c[1])).join(';')].concat(rows.map((r) => kol.map((c) => sel(c[0] === 'timestamp' && r._t && !isNaN(r._t) ? r._t.toLocaleString('id-ID') : r[c[0]])).join(';'))).join('\r\n');
       const blob = new Blob(['\ufeff' + isi], { type: 'text/csv;charset=utf-8' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-      a.download = 'survei-kepuasan-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+      a.download = 'survei-laundry-housekeeping-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 

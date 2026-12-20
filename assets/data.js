@@ -46,24 +46,36 @@
   }
 
   function isiContohDemo(n) {
-    const lokasi = ['Pit', 'Mainshop', 'Office T300', 'Hauling', ''];
-    const komen = {
-      komentar_laundry: ['Baju kadang telat kembali', '', 'Sudah rapi', 'Pewangi kurang'],
-      komentar_housekeeping: ['Kamar bersih', '', 'Toilet perlu lebih sering dicek']
-    };
-    const pola = { laundry: [3, 3, 4, 2, 4], housekeeping: [4, 5, 4, 5, 4] };
     const arr = bacaDemo();
+    const pilih = (a, i) => a[i % a.length];
+    const acak = (base) => Math.max(1, Math.min(5, base + (Math.random() < .25 ? -1 : 0) + (Math.random() < .15 ? 1 : 0)));
+    const dasar = { kualitas: 4, menu: 3, kebersihan: 4, pelayanan: 3, packmeal: 4, laundry: 3, housekeeping: 4 };
+    const P = C.PROFIL;
     for (let i = 0; i < n; i++) {
       const tgl = new Date(); tgl.setDate(tgl.getDate() - Math.floor(Math.random() * 75));
-      const j = { timestamp: tgl.toISOString(), mess_area: C.MESS[i % C.MESS.length],
-                  lokasi_kerja: lokasi[i % lokasi.length], sudah_isi_catering: i % 3 ? 'Sudah' : 'Belum' };
-      C.LAYANAN.forEach(function (l) {
-        const p = pola[l.id] || [3, 4, 4, 5, 4];
-        l.butir.forEach(function (b, k) {
-          j[b.id] = Math.max(1, Math.min(5, p[(i + k) % p.length] + (Math.random() < .2 ? -1 : 0)));
+      const jalurLH = i % 7 === 6;
+      const mess = i % 4 === 3 ? 'Non-mess' : pilih(C.MESS, i);
+      const j = { timestamp: tgl.toISOString(), sumber: 'Demo', mess: jalurLH && mess === 'Non-mess' ? C.MESS[0] : mess };
+      const adaLH = jalurLH || j.mess !== 'Non-mess';
+      j.jenis = jalurLH ? 'Laundry/HK' : (adaLH ? 'Catering + Laundry/HK' : 'Catering');
+      const unitDinilai = [];
+      if (!jalurLH) {
+        j.posisi = pilih(P.posisi, i); j.layanan = pilih(P.layanan, i) + (i % 3 === 0 ? ', Pack meal di lokasi kerja' : '');
+        j.shift = pilih(P.shift, i); j.lama = pilih(P.lama, i + 1); j.waktu_makan = 'Breakfast, Dinner';
+        C.UNIT.filter((u) => u.grup === 'catering').forEach((u) => {
+          const tanpa = u.opsional && j.layanan.indexOf('Pack meal') < 0;
+          u.butir.forEach((b) => { j[b.id] = tanpa ? 'Tidak menerima' : acak(dasar[u.id]); });
+          if (!tanpa) unitDinilai.push(u.nama);
         });
-        const ks = komen[l.komentar] || ['']; j[l.komentar] = ks[(i + 1) % ks.length];
+        j.keseluruhan = acak(4); j.tren = pilih(C.TREN, i); j.insiden = i % 5 === 0 ? 'Kehabisan menu atau porsi' : (i % 11 === 0 ? C.INSIDEN[0] : 'Tidak pernah');
+        j.c_positif = pilih(['Rasa enak', 'Petugas ramah', 'Menu variatif'], i); j.c_perbaiki = pilih(['Buah sering habis', 'Menu berulang', 'Sambal terlalu berminyak'], i);
+        j.c_usulan = i % 2 ? 'Tambah menu nusantara' : ''; j.c_keluhan = '';
+      } else { j.sudah_isi_catering = i % 2 ? 'Sudah' : 'Belum'; }
+      if (adaLH) C.UNIT.filter((u) => u.grup === 'lh').forEach((u) => {
+        u.butir.forEach((b) => { j[b.id] = acak(dasar[u.id]); }); j[u.komentar] = i % 3 ? '' : pilih(['Pakaian kadang telat kembali', 'Kamar bersih', 'Toilet perlu dicek lebih sering'], i);
+        unitDinilai.push(u.nama);
       });
+      j.penting = unitDinilai.filter((x, k) => (k + i) % 3 === 0).slice(0, 3).join(', ') || unitDinilai[0];
       arr.push(j);
     }
     simpanDemo(arr);

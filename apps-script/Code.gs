@@ -1,53 +1,87 @@
 /**
- * BACKEND SURVEI KEPUASAN PELANGGAN – Google Apps Script
- * Menyimpan jawaban dari web (GitHub Pages) ke Google Sheet dan
- * mengirim data ke dashboard.
+ * BACKEND SURVEI KEPUASAN PELANGGAN TERPADU – Google Apps Script
+ * Catering + Laundry & Housekeeping (anonim). Menyimpan jawaban dari web
+ * (GitHub Pages) ke sheet "Respon" dan mengirim data ke dashboard.
  *
- * CARA PASANG (sekali saja):
- * 1. Buat Google Sheet baru → menu Ekstensi → Apps Script.
- * 2. Hapus isi Code.gs, tempel seluruh kode ini, ganti DASHBOARD_KEY, simpan.
- * 3. Jalankan fungsi  siapkanSheet  sekali → izinkan akses.
- * 4. Klik Terapkan (Deploy) → Deployment baru → jenis: Aplikasi web
- *      - Jalankan sebagai : Saya
- *      - Yang memiliki akses : Siapa saja
- *    → Terapkan → salin URL yang berakhiran /exec ke config.js (SCRIPT_URL).
- * 5. Setiap kali kode ini diubah: Terapkan → Kelola deployment → Edit →
- *    Versi: Versi baru → Terapkan (URL tetap sama).
+ * PASANG: Ekstensi → Apps Script pada Google Sheet → tempel kode ini →
+ * ganti DASHBOARD_KEY → jalankan siapkanSheet → Terapkan sebagai Aplikasi web
+ * (Jalankan sebagai: Saya · Akses: Siapa saja). Setiap kode diubah:
+ * Terapkan → Kelola deployment → Edit → Versi baru → Terapkan (URL tetap).
  */
 
 // Kunci untuk membuka dashboard (ganti dengan kata sandi Anda sendiri)
 const DASHBOARD_KEY = 'GANTI-KUNCI-INI';
-
 const NAMA_SHEET = 'Respon';
 
-// Urutan kolom – HARUS sama dengan "id" di config.js (survei anonim, tanpa nama)
+// Urutan kolom – id HARUS sama dengan config.js
 const KOLOM = [
   ['timestamp', 'Timestamp'],
-  ['mess_area', 'Mess'],
-  ['lokasi_kerja', 'Lokasi Kerja'],
-  ['sudah_isi_catering', 'Sudah Isi Survei Catering'],
-  ['laundry_kebersihan', 'Laundry – Kebersihan'],
-  ['laundry_kerapian', 'Laundry – Kerapian'],
-  ['laundry_waktu', 'Laundry – Ketepatan waktu pelayanan'],
-  ['komentar_laundry', 'Komentar Jasa Laundry'],
-  ['hk_kebersihan', 'Housekeeping – Kebersihan'],
-  ['hk_kerapian', 'Housekeeping – Kerapian'],
-  ['hk_waktu', 'Housekeeping – Ketepatan waktu'],
-  ['hk_pelayanan', 'Housekeeping – Pelayanan'],
-  ['komentar_housekeeping', 'Komentar Jasa Housekeeping']
+  ['sumber', 'Sumber'],
+  ['jenis', 'Jenis Survei'],
+  ['mess', 'Mess / Tempat Tinggal'],
+  ['posisi', 'Posisi / Jabatan'],
+  ['layanan', 'Layanan Catering'],
+  ['shift', 'Shift'],
+  ['lama', 'Lama Menerima Layanan'],
+  ['waktu_makan', 'Waktu Makan'],
+  ['c_rasa', 'Kualitas Makanan – Rasa makanan'],
+  ['c_aroma', 'Kualitas Makanan – Aroma dan penampilan makanan'],
+  ['c_kematangan', 'Kualitas Makanan – Tingkat kematangan'],
+  ['c_suhu', 'Kualitas Makanan – Suhu penyajian (panas/dingin sesuai)'],
+  ['c_kesegaran', 'Kualitas Makanan – Kesegaran bahan makanan'],
+  ['m_variasi', 'Menu dan Gizi – Variasi menu (tidak monoton)'],
+  ['m_porsi', 'Menu dan Gizi – Kecukupan porsi untuk kebutuhan kerja'],
+  ['m_gizi', 'Menu dan Gizi – Keseimbangan gizi (nasi, lauk, sayur, buah)'],
+  ['m_sehat', 'Menu dan Gizi – Ketersediaan pilihan menu sehat'],
+  ['m_selera', 'Menu dan Gizi – Kesesuaian menu dengan selera'],
+  ['k_ruang', 'Kebersihan dan Keamanan Pangan – Kebersihan ruang makan'],
+  ['k_alat', 'Kebersihan dan Keamanan Pangan – Kebersihan alat makan dan minum'],
+  ['k_petugas', 'Kebersihan dan Keamanan Pangan – Kebersihan dan kerapian petugas (APD, celemek, penutup kepala)'],
+  ['k_saji', 'Kebersihan dan Keamanan Pangan – Kebersihan area penyajian (prasmanan)'],
+  ['p_ramah', 'Pelayanan – Keramahan dan kesopanan petugas'],
+  ['p_cepat', 'Pelayanan – Kecepatan pelayanan'],
+  ['p_jam', 'Pelayanan – Ketepatan jam makan'],
+  ['p_tersedia', 'Pelayanan – Ketersediaan makanan hingga akhir jam makan'],
+  ['p_keluhan', 'Pelayanan – Tanggapan terhadap keluhan/masukan'],
+  ['pm_waktu', 'Pack Meal – Ketepatan waktu pengiriman ke lokasi kerja'],
+  ['pm_kemasan', 'Pack Meal – Kondisi kemasan (rapat, tidak bocor)'],
+  ['pm_kondisi', 'Pack Meal – Kondisi makanan saat diterima (tidak basi/tumpah)'],
+  ['pm_isi', 'Pack Meal – Kelengkapan isi (nasi, lauk, sayur, buah, air)'],
+  ['keseluruhan', 'Kepuasan Keseluruhan Catering'],
+  ['tren', 'Tren 6 Bulan'],
+  ['insiden', 'Insiden 1 Bulan'],
+  ['c_positif', 'Kesan Positif Catering'],
+  ['c_perbaiki', 'Perlu Diperbaiki (Catering)'],
+  ['c_usulan', 'Usulan Catering'],
+  ['c_keluhan', 'Keluhan/Kekhawatiran Catering'],
+  ['sudah_isi_catering', 'Sudah Isi Survei Catering (jalur LH)'],
+  ['laundry_kebersihan', 'Laundry – Kebersihan laundry'],
+  ['laundry_kerapian', 'Laundry – Kerapian laundry'],
+  ['laundry_waktu', 'Laundry – Ketepatan waktu pelayanan laundry'],
+  ['komentar_laundry', 'Komentar Laundry'],
+  ['hk_kebersihan', 'Housekeeping – Kebersihan housekeeping (kamar, toilet, area mess)'],
+  ['hk_kerapian', 'Housekeeping – Kerapian housekeeping'],
+  ['hk_waktu', 'Housekeeping – Ketepatan waktu housekeeping'],
+  ['hk_pelayanan', 'Housekeeping – Pelayanan petugas housekeeping'],
+  ['komentar_housekeeping', 'Komentar Housekeeping'],
+  ['penting', 'Aspek Paling Penting']
 ];
 const MESS = ['Diamond', 'Emerald', 'Kalimaya', 'Ruby', 'Topaz', 'Zamrud', 'Saphire'];
+const JENIS = ['Catering + Laundry/HK', 'Catering', 'Laundry/HK'];
+const ID_CATERING = ["c_rasa", "c_aroma", "c_kematangan", "c_suhu", "c_kesegaran", "m_variasi", "m_porsi", "m_gizi", "m_sehat", "m_selera", "k_ruang", "k_alat", "k_petugas", "k_saji", "p_ramah", "p_cepat", "p_jam", "p_tersedia", "p_keluhan", "pm_waktu", "pm_kemasan", "pm_kondisi", "pm_isi"];
+const ID_LH = ["laundry_kebersihan", "laundry_kerapian", "laundry_waktu", "hk_kebersihan", "hk_kerapian", "hk_waktu", "hk_pelayanan"];
 
 function siapkanSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(NAMA_SHEET);
   if (!sh) sh = ss.insertSheet(NAMA_SHEET);
   if (sh.getLastRow() < 2) sh.insertRowsAfter(1, 1);
-  // Baris 1 = judul kolom, baris 2 (tersembunyi) = id kolom yang dibaca dashboard
+  if (sh.getMaxColumns() < KOLOM.length) sh.insertColumnsAfter(sh.getMaxColumns(), KOLOM.length - sh.getMaxColumns());
   const lebar = Math.max(sh.getLastColumn(), KOLOM.length);
   sh.getRange(1, 1, 2, lebar).clearContent();
+  // Baris 1 = judul kolom, baris 2 (tersembunyi) = id kolom yang dibaca dashboard
   sh.getRange(1, 1, 2, KOLOM.length).setValues([KOLOM.map(function (k) { return k[1]; }), KOLOM.map(function (k) { return k[0]; })]);
-  sh.getRange(1, 1, 1, lebar).setFontWeight('bold').setBackground('#12355b').setFontColor('#ffffff').setWrap(true);
+  sh.getRange(1, 1, 1, KOLOM.length).setFontWeight('bold').setBackground('#12355b').setFontColor('#ffffff').setWrap(true).setVerticalAlignment('middle');
   sh.setFrozenRows(1);
   sh.hideRows(2);
   Logger.log('✅ Sheet "' + NAMA_SHEET + '" siap (' + KOLOM.length + ' kolom).');
@@ -56,6 +90,7 @@ function siapkanSheet() {
 function keluaran_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
+function skor_(v) { const n = Number(v); return n >= 1 && n <= 5 && Math.round(n) === n ? n : null; }
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -63,18 +98,27 @@ function doPost(e) {
     lock.waitLock(20000);
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (d.website) return keluaran_({ ok: true }); // jebakan bot
+    if (JENIS.indexOf(d.jenis) < 0) return keluaran_({ ok: false, pesan: 'Jenis survei tidak valid' });
+    const adaCat = d.jenis !== 'Laundry/HK', adaLH = d.jenis !== 'Catering';
+    if (adaLH && MESS.indexOf(String(d.mess)) < 0) return keluaran_({ ok: false, pesan: 'Mess tidak valid' });
+    if (adaCat && MESS.concat(['Non-mess']).indexOf(String(d.mess)) < 0) return keluaran_({ ok: false, pesan: 'Tempat tinggal tidak valid' });
+    if (adaCat && (!d.posisi || !skor_(d.keseluruhan) || !d.tren)) return keluaran_({ ok: false, pesan: 'Data catering belum lengkap' });
+    if (!adaCat && ['Sudah', 'Belum'].indexOf(String(d.sudah_isi_catering)) < 0) return keluaran_({ ok: false, pesan: 'Pilihan survei catering tidak valid' });
 
-    if (MESS.indexOf(String(d.mess_area)) < 0) return keluaran_({ ok: false, pesan: 'Mess tidak valid' });
-    if (['Sudah', 'Belum'].indexOf(String(d.sudah_isi_catering)) < 0) return keluaran_({ ok: false, pesan: 'Pilihan survei catering tidak valid' });
     const baris = KOLOM.map(function (k) {
-      const id = k[0];
+      const id = k[0], v = d[id];
       if (id === 'timestamp') return new Date();
-      const v = d[id];
-      if (/^(laundry|hk)_/.test(id)) {
-        const n = Number(v);
-        if (!(n >= 1 && n <= 5)) throw new Error('Nilai ' + id + ' harus 1–5');
-        return n;
+      if (id === 'sumber') return 'Web';
+      if (ID_CATERING.indexOf(id) >= 0) {
+        if (!adaCat) return '';
+        if (/^pm_/.test(id) && v === 'Tidak menerima') return 'Tidak menerima';
+        const n = skor_(v); if (n === null) throw new Error('Nilai ' + id + ' harus 1–5'); return n;
       }
+      if (ID_LH.indexOf(id) >= 0) {
+        if (!adaLH) return '';
+        const n = skor_(v); if (n === null) throw new Error('Nilai ' + id + ' harus 1–5'); return n;
+      }
+      if (id === 'keseluruhan') return adaCat ? skor_(v) : '';
       return String(v == null ? '' : v).slice(0, 1000).replace(/^[=+\-@]/, "'$&"); // cegah formula injection
     });
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(NAMA_SHEET);

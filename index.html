@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Survei Kepuasan Pelanggan – PT. Patra Supplies and Services</title>
-  <meta name="description" content="Survei kepuasan pelanggan layanan catering, laundry, dan housekeeping.">
+  <meta name="description" content="Survei kepuasan pelanggan layanan catering, laundry, dan housekeeping (anonim).">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -18,91 +18,57 @@
 
   <main class="wrap">
     <div id="bannerDemo" class="banner demo" hidden>
-      <b>Mode demo.</b> Alamat penyimpanan (SCRIPT_URL) belum diisi di <code>config.js</code>, jadi jawaban hanya tersimpan di browser ini.
+      <b>Mode demo.</b> SCRIPT_URL belum diisi di <code>config.js</code>, jadi jawaban hanya tersimpan di browser ini.
     </div>
 
-    <!-- ============ MENU PILIHAN SURVEI ============ -->
+    <!-- ============ MENU ============ -->
     <section id="menu">
-      <section class="card pembuka" id="pembukaMenu"></section>
+      <section class="card pembuka" id="pembuka"></section>
       <section class="card">
         <h2>Pilih Survei</h2>
-        <p class="ket">Kedua survei diisi terpisah dan bersifat anonim. Penghuni mess dapat mengisi keduanya.</p>
+        <p class="ket">Survei anonim. Penghuni mess akan otomatis dilanjutkan ke penilaian Laundry &amp; Housekeeping setelah survei catering.</p>
         <div class="pilih-survei">
-          <a class="opsi-survei" id="linkCatering" target="_blank" rel="noopener">
+          <button type="button" class="opsi-survei" data-jalur="catering">
             <span class="ikon" aria-hidden="true">🍽</span>
             <span class="isi"><b>Survei Kepuasan Catering</b>
-              <span>Untuk semua karyawan – prasmanan &amp; pack meal. Dibuka di Google Form (tab baru).</span></span>
-            <span class="panah" aria-hidden="true">↗</span>
-          </a>
-          <button type="button" class="opsi-survei" id="mulaiMess">
+              <span>Untuk semua karyawan – prasmanan &amp; pack meal. Penghuni mess lanjut ke Laundry &amp; Housekeeping.</span></span>
+            <span class="panah" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="opsi-survei" data-jalur="lh">
             <span class="ikon" aria-hidden="true">🧺</span>
-            <span class="isi"><b>Survei Laundry &amp; Housekeeping</b>
-              <span>Khusus penghuni mess. Bisa diisi sebelum atau sesudah survei catering.</span></span>
+            <span class="isi"><b>Survei Laundry &amp; Housekeeping saja</b>
+              <span>Khusus penghuni mess, misalnya bila survei catering sudah diisi sebelumnya.</span></span>
             <span class="panah" aria-hidden="true">→</span>
           </button>
         </div>
       </section>
     </section>
 
-    <!-- ============ FORM LAUNDRY & HOUSEKEEPING ============ -->
+    <!-- ============ FORM BERTAHAP ============ -->
     <form id="formSurvei" novalidate hidden>
-      <div class="banner info" id="infoDariCatering" hidden>
-        Terima kasih sudah mengisi Survei Kepuasan Catering. Lanjutkan dengan penilaian <b>Laundry &amp; Housekeeping</b> bila Anda penghuni mess.
+      <div class="langkah-info">
+        <span id="labelLangkah"></span>
+        <div class="bar"><div id="barIsi"></div></div>
       </div>
-
-      <section class="card">
-        <h2>Data Responden</h2>
-        <p class="ket">Survei ini <b>anonim</b> – tidak perlu menulis nama. <span class="wajib">*</span> = wajib diisi.</p>
-        <div class="field" data-wajib="mess_area">
-          <label class="judul" for="mess_area">Mess tempat tinggal<span class="wajib">*</span></label>
-          <select id="mess_area" name="mess_area"></select>
-          <div class="pesan-galat">Pilih mess tempat Anda tinggal.</div>
-        </div>
-        <div class="field">
-          <label class="judul" for="lokasi_kerja">Lokasi kerja <span class="bantu">Opsional, misalnya Pit, Mainshop, Office T300</span></label>
-          <input type="text" id="lokasi_kerja" name="lokasi_kerja" maxlength="80">
-        </div>
-        <div class="field" data-wajib="sudah_isi_catering" id="fieldCatering">
-          <span class="judul">Apakah Anda sudah mengisi Survei Kepuasan Catering?<span class="wajib">*</span></span>
-          <div class="pilihan dua">
-            <input type="radio" id="cat_sudah" name="sudah_isi_catering" value="Sudah"><label for="cat_sudah"><b>Sudah</b></label>
-            <input type="radio" id="cat_belum" name="sudah_isi_catering" value="Belum"><label for="cat_belum"><b>Belum</b></label>
-          </div>
-          <p class="bantu" id="ajakCatering" hidden style="margin-top:8px">
-            Survei catering diisi terpisah. <a id="linkCatering2" target="_blank" rel="noopener">Buka Survei Kepuasan Catering ↗</a>
-            – setelah itu kembali ke halaman ini untuk menyelesaikan penilaian laundry &amp; housekeeping.
-          </p>
-          <div class="pesan-galat">Pilih salah satu.</div>
-        </div>
-        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      </section>
-
-      <section class="card">
-        <h2>Petunjuk Penilaian</h2>
-        <p class="ket">Mohon pilih skor sesuai keterangan berikut.</p>
-        <div class="skala-info" id="skalaInfo"></div>
-      </section>
-
-      <div id="daftarLayanan"></div>
-
+      <div id="langkah"></div>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="baris-kirim">
-        <button type="button" class="tombol sekunder" id="kembaliMenu">← Menu</button>
-        <span class="progres" id="progres" aria-live="polite"></span>
-        <button type="submit" class="tombol" id="tombolKirim">Kirim Jawaban</button>
+        <button type="button" class="tombol sekunder" id="btnKembali">← Kembali</button>
+        <button type="button" class="tombol" id="btnLanjut">Lanjut →</button>
       </div>
-      <div id="pesanKirim" class="banner galat" role="alert" hidden></div>
+      <div id="pesanGalat" class="banner galat" role="alert" hidden></div>
     </form>
 
     <!-- ============ TERIMA KASIH ============ -->
     <section class="card terimakasih" id="terimakasih" hidden>
       <div class="centang" aria-hidden="true">✓</div>
       <h2 style="margin-top:12px">Terima kasih!</h2>
-      <p>Penilaian Laundry &amp; Housekeeping Bapak/Ibu sudah kami terima.</p>
-      <div id="ajakCateringAkhir" hidden>
-        <p><b>Satu langkah lagi:</b> Anda belum mengisi Survei Kepuasan Catering.</p>
-        <p><a class="tombol" id="linkCatering3" target="_blank" rel="noopener">Isi Survei Kepuasan Catering ↗</a></p>
+      <p id="pesanTerimakasih">Jawaban Bapak/Ibu sudah kami terima dan akan menjadi bahan peningkatan layanan kami.</p>
+      <div id="ajakCatering" hidden>
+        <p>Anda belum mengisi Survei Kepuasan Catering. Bersedia mengisinya sekarang?</p>
+        <p><button type="button" class="tombol" id="keCatering">Isi Survei Kepuasan Catering</button></p>
       </div>
-      <p><button type="button" class="tombol sekunder" id="keMenu">Kembali ke menu survei</button></p>
+      <p><button type="button" class="tombol sekunder" id="keMenu">Kembali ke menu</button></p>
     </section>
 
     <p class="kaki">PT. Patra Supplies and Services</p>
@@ -113,114 +79,231 @@
   <script>
   (function () {
     const C = window.SURVEI;
-    const $ = (s) => document.querySelector(s);
-    const isi = (t) => t.replace('{PELANGGAN}', C.PELANGGAN).replace('{LOKASI}', C.LOKASI);
+    const $ = (s, el) => (el || document).querySelector(s);
+    const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
     const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const param = new URLSearchParams(location.search);
+    const isi = (t) => t.replace('{PELANGGAN}', C.PELANGGAN).replace('{LOKASI}', C.LOKASI);
+    const NON_MESS = 'Non-mess';
+    const UNIT_CAT = C.UNIT.filter((u) => u.grup === 'catering');
+    const UNIT_LH = C.UNIT.filter((u) => u.grup === 'lh');
 
     document.title = C.JUDUL;
     $('#judul').textContent = C.JUDUL;
     $('#subjudul').textContent = C.PELANGGAN + ' · ' + C.LOKASI;
-    $('#pembukaMenu').innerHTML = C.PEMBUKA.map((p) => '<p>' + esc(isi(p)) + '</p>').join('');
-    ['#linkCatering', '#linkCatering2', '#linkCatering3'].forEach((s) => { $(s).href = C.LINK_SURVEI_CATERING; });
-    $('#skalaInfo').innerHTML = C.SKALA.map((s, i) => '<div><b>' + (i + 1) + '</b>' + esc(s) + '</div>').join('');
-    $('#mess_area').innerHTML = '<option value="">– Pilih mess –</option>' +
-      C.MESS.map((m) => '<option value="' + esc(m) + '">' + esc(m) + '</option>').join('');
+    $('#pembuka').innerHTML = C.PEMBUKA.map((p) => '<p>' + esc(isi(p)) + '</p>').join('');
     if (DataSurvei.modeDemo()) $('#bannerDemo').hidden = false;
 
-    // ---------- Pertanyaan ----------
-    const semuaButir = [];
-    $('#daftarLayanan').innerHTML = C.LAYANAN.map(function (l) {
-      const butir = l.butir.map(function (b) {
-        semuaButir.push(b.id);
-        const opsi = C.SKALA.map(function (s, i) {
-          const id = b.id + '_' + (i + 1);
-          return '<input type="radio" id="' + id + '" name="' + b.id + '" value="' + (i + 1) + '">' +
-                 '<label for="' + id + '"><b>' + (i + 1) + '</b>' + esc(s) + '</label>';
-        }).join('');
-        return '<div class="butir" data-butir="' + b.id + '" role="radiogroup" aria-labelledby="t_' + b.id + '">' +
-               '<div class="tanya" id="t_' + b.id + '">' + esc(b.nama) + '<span class="wajib">*</span></div>' +
-               '<div class="pilihan">' + opsi + '</div><div class="pesan-galat">Pilih salah satu skor.</div></div>';
-      }).join('');
-      return '<section class="card"><h2>' + esc(l.nama) + '</h2>' + butir +
-             '<div class="field"><label class="judul" for="' + l.komentar + '">Komentar ' + esc(l.nama) +
-             '<span class="bantu">Opsional – saran atau keluhan</span></label>' +
-             '<textarea id="' + l.komentar + '" name="' + l.komentar + '" maxlength="1000"></textarea></div></section>';
-    }).join('');
+    // ---------- Pembangun elemen ----------
+    const opsiRadio = (name, list, kelas) => '<div class="opsi-list ' + (kelas || '') + '">' + list.map((v, i) =>
+      '<label class="opsi"><input type="radio" name="' + name + '" value="' + esc(v) + '"><span>' + esc(v) + '</span></label>').join('') + '</div>';
+    const opsiCek = (name, list) => '<div class="opsi-list">' + list.map((v) =>
+      '<label class="opsi"><input type="checkbox" name="' + name + '" value="' + esc(v) + '"><span>' + esc(v) + '</span></label>').join('') + '</div>';
+    const field = (judul, isiHtml, opt) => {
+      opt = opt || {};
+      return '<div class="field" data-cek="' + (opt.cek || '') + '"' + (opt.id ? ' id="' + opt.id + '"' : '') + '>' +
+        '<span class="judul">' + esc(judul) + (opt.wajib === false ? '' : '<span class="wajib">*</span>') +
+        (opt.bantu ? '<span class="bantu">' + esc(opt.bantu) + '</span>' : '') + '</span>' + isiHtml +
+        '<div class="pesan-galat">' + esc(opt.galat || 'Wajib diisi.') + '</div></div>';
+    };
+    const skala = (b) => '<div class="butir" data-cek="radio:' + b.id + '">' +
+      '<div class="tanya">' + esc(b.nama) + '<span class="wajib">*</span></div><div class="pilihan">' +
+      C.SKALA.map((s, i) => '<input type="radio" id="' + b.id + '_' + (i + 1) + '" name="' + b.id + '" value="' + (i + 1) + '">' +
+        '<label for="' + b.id + '_' + (i + 1) + '"><b>' + (i + 1) + '</b>' + esc(s) + '</label>').join('') +
+      '</div><div class="pesan-galat">Pilih salah satu skor.</div></div>';
+    const keteranganSkala = '<div class="skala-info">' + C.SKALA.map((s, i) => '<div><b>' + (i + 1) + '</b>' + esc(s) + '</div>').join('') + '</div>';
+    const opsiMess = (denganNonMess) => '<select name="mess"><option value="">– Pilih –</option>' +
+      C.MESS.map((m) => '<option value="' + esc(m) + '">Mess ' + esc(m) + '</option>').join('') +
+      (denganNonMess ? '<option value="' + NON_MESS + '">' + esc(C.LABEL_NON_MESS) + '</option>' : '') + '</select>';
 
-    // ---------- Navigasi ----------
+    // ---------- Definisi langkah ----------
+    const LANGKAH = {
+      profil: {
+        judul: 'Data Responden', html: () =>
+          '<section class="card"><h2>Data Responden</h2><p class="ket">Anonim – tidak perlu menulis nama. Data hanya untuk pengelompokan hasil.</p>' +
+          field('Posisi / jabatan', '<select name="posisi"><option value="">– Pilih –</option>' + C.PROFIL.posisi.map((p) => '<option>' + esc(p) + '</option>').join('') + '</select>', { cek: 'select:posisi' }) +
+          field('Tempat tinggal', opsiMess(true), { cek: 'select:mess', bantu: 'Penghuni mess akan dilanjutkan ke penilaian Laundry & Housekeeping.' }) +
+          field('Layanan catering yang Anda terima', opsiCek('layanan', C.PROFIL.layanan) +
+            '<input type="text" name="layanan_lain" placeholder="Lainnya (opsional)" maxlength="80" style="margin-top:8px">', { cek: 'cek:layanan', bantu: 'Boleh pilih lebih dari satu.' }) +
+          field('Shift kerja', opsiRadio('shift', C.PROFIL.shift), { cek: 'radio:shift' }) +
+          field('Lama menerima layanan catering ini', opsiRadio('lama', C.PROFIL.lama, 'dua-kolom'), { cek: 'radio:lama' }) +
+          field('Waktu makan yang paling sering Anda ikuti', opsiCek('waktu_makan', C.PROFIL.waktu), { cek: 'cek:waktu_makan', bantu: 'Boleh pilih lebih dari satu.' }) +
+          '</section>'
+      },
+      catering: {
+        judul: 'Penilaian Catering', html: () =>
+          '<section class="card"><h2>Penilaian Layanan Catering</h2><p class="ket">Beri nilai setiap pernyataan.</p>' + keteranganSkala + '</section>' +
+          UNIT_CAT.map((u) => '<section class="card" data-unit="' + u.id + '"><h2>' + esc(u.nama) + '</h2>' +
+            (u.opsional ? '<label class="opsi tidak-terima"><input type="checkbox" name="tanpa_packmeal" value="1"><span>Saya tidak menerima pack meal</span></label>' : '') +
+            '<div class="isi-unit">' + u.butir.map(skala).join('') + '</div></section>').join('')
+      },
+      umum: {
+        judul: 'Penilaian Umum', html: () =>
+          '<section class="card"><h2>Penilaian Umum Catering</h2>' +
+          field('Secara keseluruhan, seberapa puas Anda dengan layanan catering?', '<div class="butir" style="border:0;padding:0">' +
+            '<div class="pilihan">' + C.SKALA.map((s, i) => '<input type="radio" id="kes_' + (i + 1) + '" name="keseluruhan" value="' + (i + 1) + '"><label for="kes_' + (i + 1) + '"><b>' + (i + 1) + '</b>' + esc(s) + '</label>').join('') + '</div></div>', { cek: 'radio:keseluruhan' }) +
+          field('Dibandingkan 6 bulan lalu, layanan catering saat ini...', opsiRadio('tren', C.TREN), { cek: 'radio:tren' }) +
+          field('Dalam 1 bulan terakhir, apakah Anda pernah mengalami/menemukan hal berikut?', opsiCek('insiden', C.INSIDEN), { cek: 'cek:insiden', bantu: 'Boleh pilih lebih dari satu.' }) +
+          '</section>'
+      },
+      saran: {
+        judul: 'Saran Catering', html: () =>
+          '<section class="card"><h2>Saran dan Masukan Catering</h2>' +
+          field('Apa KESAN POSITIF yang Anda sukai dari layanan catering saat ini?', '<textarea name="c_positif" maxlength="1000"></textarea>', { cek: 'teks:c_positif' }) +
+          field('Apa yang PALING PERLU DIPERBAIKI?', '<textarea name="c_perbaiki" maxlength="1000"></textarea>', { cek: 'teks:c_perbaiki' }) +
+          field('Usulan menu baru atau ide peningkatan layanan', '<textarea name="c_usulan" maxlength="1000"></textarea>', { wajib: false }) +
+          field('Keluhan atau kekhawatiran lain (keamanan makanan, kesehatan, dll.)', '<textarea name="c_keluhan" maxlength="1000"></textarea>', { wajib: false }) +
+          '<p class="ket" id="infoLanjutLH" hidden>Berikutnya: penilaian <b>Laundry &amp; Housekeeping</b> untuk penghuni mess.</p></section>'
+      },
+      profilLH: {
+        judul: 'Data Responden', html: () =>
+          '<section class="card"><h2>Data Responden</h2><p class="ket">Anonim – tidak perlu menulis nama.</p>' +
+          field('Mess tempat tinggal', opsiMess(false), { cek: 'select:mess' }) +
+          field('Apakah Anda sudah mengisi Survei Kepuasan Catering?', opsiRadio('sudah_isi_catering', ['Sudah', 'Belum'], 'dua-kolom'), { cek: 'radio:sudah_isi_catering' }) +
+          '</section>'
+      },
+      lh: {
+        judul: 'Laundry & Housekeeping', html: () =>
+          '<section class="card"><h2>Penilaian Laundry &amp; Housekeeping</h2><p class="ket">Khusus penghuni mess. Beri nilai setiap pernyataan.</p>' + keteranganSkala + '</section>' +
+          UNIT_LH.map((u) => '<section class="card"><h2>' + esc(u.nama) + '</h2>' + u.butir.map(skala).join('') +
+            field('Komentar ' + u.nama, '<textarea name="' + u.komentar + '" maxlength="1000"></textarea>', { wajib: false, bantu: 'Opsional – saran atau keluhan' }) + '</section>').join('')
+      },
+      prioritas: {
+        judul: 'Prioritas', html: () =>
+          '<section class="card"><h2>Prioritas Layanan</h2>' +
+          field('Pilih MAKSIMAL 3 aspek yang PALING PENTING bagi Anda', '<div id="opsiPenting"></div>', { cek: 'penting', galat: 'Pilih 1 sampai 3 aspek.' }) +
+          '</section>'
+      }
+    };
+    $('#langkah').innerHTML = Object.keys(LANGKAH).map((k) => '<div class="tahap" data-tahap="' + k + '" hidden>' + LANGKAH[k].html() + '</div>').join('');
+
+    // ---------- Alur ----------
     const form = $('#formSurvei');
-    function tampil(bagian) {
-      $('#menu').hidden = bagian !== 'menu';
-      form.hidden = bagian !== 'form';
-      $('#terimakasih').hidden = bagian !== 'terimakasih';
+    let jalur = null, urutan = [], posisi = 0;
+    const nilai = (name) => { const el = form.querySelector('[name="' + name + '"]:checked'); return el ? el.value : ''; };
+    const daftar = (name) => $$('[name="' + name + '"]:checked', form).map((e) => e.value);
+    const penghuniMess = () => { const s = $('[data-tahap="' + (jalur === 'lh' ? 'profilLH' : 'profil') + '"] select[name="mess"]'); return s && s.value && s.value !== NON_MESS; };
+    function hitungUrutan() {
+      urutan = jalur === 'lh' ? ['profilLH', 'lh', 'prioritas'] : ['profil', 'catering', 'umum', 'saran'].concat(penghuniMess() ? ['lh'] : []).concat(['prioritas']);
+    }
+    function unitTerisi() {
+      return (jalur === 'lh' ? [] : UNIT_CAT.filter((u) => !(u.opsional && $('[name="tanpa_packmeal"]').checked))).concat(urutan.indexOf('lh') >= 0 ? UNIT_LH : []);
+    }
+    function tampilLangkah() {
+      hitungUrutan();
+      const k = urutan[posisi];
+      $$('.tahap').forEach((t) => { t.hidden = t.dataset.tahap !== k; });
+      $('#labelLangkah').textContent = 'Langkah ' + (posisi + 1) + ' dari ' + urutan.length + ' · ' + LANGKAH[k].judul;
+      $('#barIsi').style.width = Math.round(100 * (posisi + 1) / urutan.length) + '%';
+      $('#btnLanjut').textContent = posisi === urutan.length - 1 ? 'Kirim Jawaban' : 'Lanjut →';
+      $('#infoLanjutLH').hidden = !penghuniMess();
+      if (k === 'catering') aturPackMeal(true);
+      if (k === 'prioritas') {
+        const lama = daftar('penting');
+        $('#opsiPenting').innerHTML = opsiCek('penting', unitTerisi().map((u) => u.nama));
+        $$('[name="penting"]').forEach((c) => { c.checked = lama.indexOf(c.value) >= 0; });
+      }
+      $('#pesanGalat').hidden = true;
       window.scrollTo({ top: 0 });
     }
-    $('#mulaiMess').addEventListener('click', () => tampil('form'));
-    $('#kembaliMenu').addEventListener('click', () => tampil('menu'));
-    $('#keMenu').addEventListener('click', () => { form.reset(); aturCatering(); hitungProgres(); tampil('menu'); });
-
-    // Datang dari Google Form catering (?dari=catering) → langsung ke form, "Sudah" terpilih
-    if (param.get('dari') === 'catering') {
-      $('#cat_sudah').checked = true;
-      $('#infoDariCatering').hidden = false;
-      tampil('form');
-    } else if (param.get('survei') === 'mess') {
-      tampil('form');
+    function aturPackMeal(otomatis) {
+      const cb = $('[name="tanpa_packmeal"]');
+      if (otomatis && !cb.dataset.disentuh) cb.checked = daftar('layanan').indexOf('Pack meal di lokasi kerja') < 0;
+      $('[data-unit="packmeal"] .isi-unit').hidden = cb.checked;
     }
+    $('[name="tanpa_packmeal"]').addEventListener('change', (e) => { e.target.dataset.disentuh = '1'; aturPackMeal(false); });
 
-    function aturCatering() {
-      const belum = $('#cat_belum').checked;
-      $('#ajakCatering').hidden = !belum;
+    function mulai(j) {
+      jalur = j; posisi = 0;
+      $('#menu').hidden = true; $('#terimakasih').hidden = true; form.hidden = false;
+      tampilLangkah();
     }
-    function hitungProgres() {
-      const terjawab = semuaButir.filter((id) => form.querySelector('input[name="' + id + '"]:checked')).length;
-      $('#progres').textContent = terjawab + ' dari ' + semuaButir.length + ' penilaian terisi';
+    $$('[data-jalur]').forEach((b) => b.addEventListener('click', () => mulai(b.dataset.jalur)));
+
+    // ---------- Validasi ----------
+    function validasi(k) {
+      let pertama = null;
+      $$('[data-cek]', $('[data-tahap="' + k + '"]')).forEach(function (box) {
+        if (box.closest('.isi-unit') && box.closest('.isi-unit').hidden) { box.classList.remove('galat'); return; }
+        const c = box.dataset.cek; if (!c) return;
+        const [jenis, name] = c.split(':');
+        let salah = false;
+        if (jenis === 'radio') salah = !nilai(name);
+        else if (jenis === 'cek') salah = daftar(name).length === 0 && !(name === 'layanan' && form.elements.layanan_lain.value.trim());
+        else if (jenis === 'select') salah = !box.querySelector('select').value;
+        else if (jenis === 'teks') salah = form.elements[name].value.trim().length < 2;
+        else if (c === 'penting') { const n = daftar('penting').length; salah = n < 1 || n > 3; }
+        box.classList.toggle('galat', salah);
+        if (salah && !pertama) pertama = box;
+      });
+      if (pertama) pertama.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return !pertama;
     }
     form.addEventListener('change', function (e) {
-      const b = e.target.closest('.butir'); if (b) b.classList.remove('galat');
-      const f = e.target.closest('.field'); if (f) f.classList.remove('galat');
-      if (e.target.name === 'sudah_isi_catering') aturCatering();
-      hitungProgres();
+      const box = e.target.closest('[data-cek]'); if (box) box.classList.remove('galat');
+      if (e.target.name === 'penting' && daftar('penting').length > 3) { e.target.checked = false; box.classList.add('galat'); }
+      if (e.target.name === 'insiden') {
+        const tp = C.INSIDEN[C.INSIDEN.length - 1];
+        if (e.target.value === tp && e.target.checked) $$('[name="insiden"]').forEach((c) => { if (c.value !== tp) c.checked = false; });
+        else if (e.target.checked) $$('[name="insiden"]').forEach((c) => { if (c.value === tp) c.checked = false; });
+      }
     });
-    aturCatering(); hitungProgres();
+
+    $('#btnKembali').addEventListener('click', function () {
+      if (posisi === 0) { form.hidden = true; $('#menu').hidden = false; window.scrollTo({ top: 0 }); return; }
+      posisi--; tampilLangkah();
+    });
+    $('#btnLanjut').addEventListener('click', async function () {
+      const k = urutan[posisi];
+      if (!validasi(k)) return;
+      if (posisi < urutan.length - 1) { posisi++; tampilLangkah(); return; }
+      await kirim();
+    });
 
     // ---------- Kirim ----------
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
-      $('#pesanKirim').hidden = true;
-      let galatPertama = null;
-      const tandai = (el, salah) => { el.classList.toggle('galat', salah); if (salah && !galatPertama) galatPertama = el; };
-      tandai(form.elements.mess_area.closest('.field'), !form.elements.mess_area.value);
-      tandai($('#fieldCatering'), !form.querySelector('input[name="sudah_isi_catering"]:checked'));
-      semuaButir.forEach((id) => tandai(form.querySelector('[data-butir="' + id + '"]'), !form.querySelector('input[name="' + id + '"]:checked')));
-      if (galatPertama) { galatPertama.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-      if (form.elements.website.value) return; // jebakan bot
+    async function kirim() {
+      if (form.elements.website.value) return;
+      const adaLH = urutan.indexOf('lh') >= 0;
+      const j = { sumber: 'Web', jenis: jalur === 'lh' ? 'Laundry/HK' : (adaLH ? 'Catering + Laundry/HK' : 'Catering') };
+      const mess = $('[data-tahap="' + (jalur === 'lh' ? 'profilLH' : 'profil') + '"] select[name="mess"]').value;
+      j.mess = mess;
+      if (jalur === 'catering') {
+        const prof = $('[data-tahap="profil"]');
+        j.posisi = prof.querySelector('select[name="posisi"]').value;
+        j.layanan = daftar('layanan').concat(form.elements.layanan_lain.value.trim() ? [form.elements.layanan_lain.value.trim()] : []).join(', ');
+        j.shift = nilai('shift'); j.lama = nilai('lama'); j.waktu_makan = daftar('waktu_makan').join(', ');
+        const tanpaPM = $('[name="tanpa_packmeal"]').checked;
+        UNIT_CAT.forEach((u) => u.butir.forEach((b) => { j[b.id] = (u.opsional && tanpaPM) ? 'Tidak menerima' : Number(nilai(b.id)); }));
+        j.keseluruhan = Number(nilai('keseluruhan')); j.tren = nilai('tren'); j.insiden = daftar('insiden').join(', ');
+        ['c_positif', 'c_perbaiki', 'c_usulan', 'c_keluhan'].forEach((n) => { j[n] = form.elements[n].value.trim(); });
+      } else {
+        j.sudah_isi_catering = nilai('sudah_isi_catering');
+      }
+      if (adaLH) UNIT_LH.forEach((u) => { u.butir.forEach((b) => { j[b.id] = Number(nilai(b.id)); }); j[u.komentar] = form.elements[u.komentar].value.trim(); });
+      j.penting = daftar('penting').join(', ');
 
-      const sudahCatering = form.querySelector('input[name="sudah_isi_catering"]:checked').value;
-      const jawaban = {
-        mess_area: form.elements.mess_area.value,
-        lokasi_kerja: form.elements.lokasi_kerja.value.trim(),
-        sudah_isi_catering: sudahCatering
-      };
-      C.LAYANAN.forEach(function (l) {
-        l.butir.forEach((b) => { jawaban[b.id] = Number(form.querySelector('input[name="' + b.id + '"]:checked').value); });
-        jawaban[l.komentar] = form.elements[l.komentar].value.trim();
-      });
-
-      const tombol = $('#tombolKirim');
+      const tombol = $('#btnLanjut');
       tombol.disabled = true; tombol.textContent = 'Mengirim…';
       try {
-        await DataSurvei.kirim(jawaban);
-        $('#ajakCateringAkhir').hidden = sudahCatering !== 'Belum';
-        tampil('terimakasih');
+        await DataSurvei.kirim(j);
+        form.hidden = true; $('#terimakasih').hidden = false;
+        $('#ajakCatering').hidden = !(jalur === 'lh' && j.sudah_isi_catering === 'Belum');
+        window.scrollTo({ top: 0 });
       } catch (err) {
-        $('#pesanKirim').textContent = 'Jawaban belum terkirim: ' + err.message + '. Periksa koneksi internet lalu coba lagi.';
-        $('#pesanKirim').hidden = false;
+        $('#pesanGalat').textContent = 'Jawaban belum terkirim: ' + err.message + '. Periksa koneksi internet lalu coba lagi.';
+        $('#pesanGalat').hidden = false;
       } finally {
         tombol.disabled = false; tombol.textContent = 'Kirim Jawaban';
       }
-    });
+    }
+
+    function reset() { form.reset(); delete $('[name="tanpa_packmeal"]').dataset.disentuh; $$('.galat', form).forEach((e) => e.classList.remove('galat')); }
+    $('#keMenu').addEventListener('click', () => { reset(); $('#terimakasih').hidden = true; $('#menu').hidden = false; window.scrollTo({ top: 0 }); });
+    $('#keCatering').addEventListener('click', () => { reset(); mulai('catering'); });
+
+    // Tautan langsung: ?survei=catering | ?survei=lh
+    const p = new URLSearchParams(location.search).get('survei');
+    if (p === 'catering' || p === 'lh') mulai(p);
+    else if (p === 'mess') mulai('lh');
   })();
   </script>
 </body>

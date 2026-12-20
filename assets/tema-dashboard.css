@@ -79,3 +79,24 @@ td { border-bottom: 1px solid #f0f0f3; }
 table.heatmap td.num { font-weight: 500; border: 2px solid #fff; border-radius: 6px; }
 table.heatmap tbody th { background: transparent; }
 .legenda-heat i { background: linear-gradient(90deg, #f3a59e, #f8dfa0, #9fd8b1); }
+
+/* =====  Sorotan bagian penting: warna tegas hanya untuk yang perlu tindakan  ===== */
+:root { --merah-tegas: #ff3b30; --oranye-tegas: #ff9500; --hijau-tegas: #34c759; }
+.b-T, .st-kurang { background: var(--merah-tegas); color: #fff; font-weight: 600; }
+.b-W { background: #fff1dc; color: #c25e00; }
+tr:has(.b-T) td, tr:has(.st-kurang) td { background: #fff4f3; }
+tr:has(.b-T) td:first-child, tr:has(.st-kurang) td:first-child { box-shadow: inset 3px 0 0 var(--merah-tegas); font-weight: 600; }
+.kartu-rekap .k.merah { background: #fff4f3 !important; }
+.kartu-rekap .k.merah::before { background: var(--merah-tegas); height: 4px; }
+.kartu-rekap .k.merah .v, .kpi .k.merah .v { color: var(--merah-tegas); }
+.kartu-rekap .k.kuning::before { background: var(--oranye-tegas); }
+.kartu-rekap .k.kuning .v { color: #c25e00; }
+.kpi .k.merah { background: #fff4f3; box-shadow: inset 0 4px 0 var(--merah-tegas), 0 1px 2px rgba(0,0,0,.04); }
+.sorot-merah { display: block; background: #fff4f3; border-left: 4px solid var(--merah-tegas); border-radius: 10px; padding: 10px 14px; color: #1d1d1f; }
+.sorot-merah > b:first-child { color: var(--merah-tegas); text-transform: uppercase; font-size: 12px; letter-spacing: .05em; }
+.teks-merah { color: var(--merah-tegas); }
+td.sel-kritis { font-weight: 700 !important; }
+.swot .q.T, .swot .q.bcg-QuestionMark { box-shadow: inset 4px 0 0 var(--merah-tegas); }
+.swot .q.T h3 { color: var(--merah-tegas); }
+.swot .q.bcg-QuestionMark h3 { color: #c25e00; }
+.legenda-heat::after { content: "Merah tegas = skor di bawah 3,00"; font-size: 12px; color: var(--merah-tegas); font-weight: 600; margin-left: 8px; }

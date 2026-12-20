@@ -67,10 +67,11 @@
     const pct = (x) => (x == null || isNaN(x)) ? '–' : Math.round(x * 100) + '%';
     const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     const labelBulan = (k) => { const p = k.split('-'); return BULAN[Number(p[1]) - 1] + ' ' + p[0]; };
-    const W_KAT = { S: '#86cfa0', O: '#93bdf2', W: '#f6cb7e', T: '#f2a19b' };
+    const W_KAT = { S: '#86cfa0', O: '#93bdf2', W: '#ffb340', T: '#ff453a' };
+    const MERAH = '#ff453a', ORANYE = '#ff9f0a';
     const N_KAT = { S: 'Strength', O: 'Opportunity', W: 'Weakness', T: 'Threat' };
     const W_GRUP = { catering: '#8fb4ef', lh: '#8fd8cc' };
-    const W_KUAD = { 'Star': '#86cfa0', 'Question Mark': '#f6cb7e', 'Cash Cow': '#93bdf2', 'Dog': '#f2a19b' };
+    const W_KUAD = { 'Star': '#86cfa0', 'Question Mark': '#ff9f0a', 'Cash Cow': '#93bdf2', 'Dog': '#f2a19b' };
     const W_SKOR = ['#f2a19b', '#f8c9b8', '#e0e0e5', '#c3e7cf', '#86cfa0'];
     const STRAT = {
       'Star': 'Penting & memuaskan → pertahankan, jadikan keunggulan.',
@@ -219,7 +220,7 @@
       const ok = H.units.filter((u) => u.mean != null).sort((a, b) => b.mean - a.mean);
       if (ok.length) p.push('Unit terbaik: <b>' + esc(ok[0].nama) + '</b> (' + koma(ok[0].mean) + '); terendah: <b>' + esc(ok[ok.length - 1].nama) + '</b> (' + koma(ok[ok.length - 1].mean) + ').');
       const p1 = H.integrasi.filter((i) => i.skor >= 5), p2 = H.integrasi.filter((i) => i.skor >= 3 && i.skor < 5);
-      if (p1.length) p.push('<span style="color:var(--bad)"><b>Prioritas 1 (≤ 1 bulan):</b> ' + p1.map((i) => esc(i.nama) + ' – ' + esc(i.alasan.join(', '))).join('; ') + '.</span>');
+      if (p1.length) p.push('<span class="sorot-merah"><b>Prioritas 1 · tindakan ≤ 1 bulan</b><br>' + p1.map((i) => '<b>' + esc(i.nama) + '</b> – ' + esc(i.alasan.join(', '))).join('<br>') + '</span>');
       if (p2.length) p.push('<b>Prioritas 2 (1–3 bulan):</b> ' + p2.map((i) => esc(i.nama)).join(', ') + '.');
       if (!p1.length && !p2.length) p.push('Tidak ada unit pada Prioritas 1–2; fokus mempertahankan standar.');
       p.push('Skor Balanced Scorecard total <b>' + pct(H.bsc.total) + '</b> (' + H.bsc.kat(H.bsc.total) + ').');
@@ -251,6 +252,7 @@
     const idx = (m) => m == null ? null : (m - 1) / 4 * 100;
     function warnaSkor(v) {
       if (v == null) return { bg: '#f5f5f7', fg: '#aeaeb2' };
+      if (v < 3) return { bg: '#ff453a', fg: '#fff', tegas: true };
       const t = Math.max(0, Math.min(1, (v - 2.5) / 2)), A1 = [243, 165, 158], A2 = [248, 223, 160], A3 = [159, 216, 177];
       const m = (p, q, k) => p.map((x, i) => Math.round(x + (q[i] - x) * k));
       return { bg: 'rgb(' + (t < 0.5 ? m(A1, A2, t * 2) : m(A2, A3, (t - 0.5) * 2)).join(',') + ')', fg: '#1d1d1f' };
@@ -260,7 +262,7 @@
     function heatmap(judulBaris, baris, kolomH, nilai) {
       return '<div class="tabel-scroll"><table class="heatmap"><thead><tr><th>' + esc(judulBaris) + '</th>' + kolomH.map((k) => '<th class="num">' + esc(k) + '</th>').join('') + '</tr></thead><tbody>' +
         baris.map((b, i) => '<tr><th>' + esc(b) + '</th>' + kolomH.map((k, j) => { const x = nilai(i, j); const w = warnaSkor(x.m);
-          return '<td class="num" style="background:' + w.bg + ';color:' + w.fg + '" title="' + esc(b + ' · ' + k + ': ' + (x.m == null ? 'tidak ada data' : koma(x.m) + ' (n=' + x.n + ')')) + '">' + (x.m == null ? '–' : koma(x.m)) + '</td>'; }).join('') + '</tr>').join('') +
+          return '<td class="num' + (w.tegas ? ' sel-kritis' : '') + '" style="background:' + w.bg + ';color:' + w.fg + '" title="' + esc(b + ' · ' + k + ': ' + (x.m == null ? 'tidak ada data' : koma(x.m) + ' (n=' + x.n + ')')) + '">' + (x.m == null ? '–' : koma(x.m)) + '</td>'; }).join('') + '</tr>').join('') +
         '</tbody></table></div><div class="legenda-heat"><span>2,5</span><i></i><span>4,5</span> <span class="meta">skor rata-rata 1–5 · arahkan kursor ke sel untuk jumlah data</span></div>';
     }
     function bagianRekap(no, judul, head, baris, idChart, catatan, tinggi) {
@@ -307,7 +309,7 @@
       if (!us.length) return kosongkan(id);
       const T = C.TARGET.indeks, lab = ['Target'], dat = [[0, T]], warna = ['#aeaeb2']; let cur = T;
       us.forEach((u) => { const d = (idx(u.mean) - T) / us.length; lab.push(u.nama); dat.push([+cur.toFixed(2), +(cur + d).toFixed(2)]); warna.push(d >= 0 ? '#86cfa0' : '#f2a19b'); cur += d; });
-      lab.push('Hasil'); dat.push([0, +cur.toFixed(2)]); warna.push(cur >= T ? W_GRUP[g] : '#f2a19b');
+      lab.push('Hasil'); dat.push([0, +cur.toFixed(2)]); warna.push(cur >= T ? '#34c759' : MERAH);
       const lo = Math.min.apply(null, dat.slice(1, -1).map((d) => Math.min(d[0], d[1])).concat([T, cur]));
       gambar(id, { type: 'bar', data: { labels: lab, datasets: [{ data: dat, backgroundColor: warna, borderRadius: 3, maxBarThickness: 46 }] },
         options: { maintainAspectRatio: false, plugins: { labelData: { format: (v, j) => (j === 0 || j === lab.length - 1) ? koma(v, 1) + '%' : (v >= 0 ? '+' : '') + koma(v, 1) }, legend: { display: false }, tooltip: { callbacks: { label: (x) => { const v = x.raw, i = x.dataIndex; return (i === 0 || i === lab.length - 1) ? 'Indeks ' + koma(v[1], 1) + '%' : 'Sumbangan ' + (v[1] - v[0] >= 0 ? '+' : '') + koma(v[1] - v[0], 1) + ' poin (indeks aspek ' + koma(idx(us[i - 1].mean), 1) + '%)'; } } } },
@@ -343,7 +345,7 @@
       const us = H.units.filter((u) => u.grup === g && u.mean != null);
       return { html: bagianRekap(no, 'Rata-rata Skor per Aspek', ['Aspek', 'Rata-rata (1–5)', '% Puas', '% Anggap penting', 'Status'], us.map((u) => [esc(u.nama), koma(u.mean), pct(u.puas), pct(u.pPenting), statusSkor(u.mean)]), id,
           'Status: Baik ≥ ' + koma(C.AMBANG_KUAT) + ' · Cukup ' + koma(C.AMBANG_LEMAH) + '–' + koma(C.AMBANG_KUAT - 0.01) + ' · Kurang < ' + koma(C.AMBANG_LEMAH) + '.'),
-        gambar: () => kolomV(id, us.map((u) => u.nama), us.map((u) => +u.mean.toFixed(2)), us.map((u) => u.mean >= C.AMBANG_KUAT ? W_GRUP[g] : u.mean >= C.AMBANG_LEMAH ? '#f6cb7e' : '#f2a19b'), { scales: skalaSkor, plugins: { legend: { display: false }, labelData: { format: (v) => koma(v, 2) } } }) };
+        gambar: () => kolomV(id, us.map((u) => u.nama), us.map((u) => +u.mean.toFixed(2)), us.map((u) => u.mean >= C.AMBANG_KUAT ? W_GRUP[g] : u.mean >= C.AMBANG_LEMAH ? '#f6cb7e' : MERAH), { scales: skalaSkor, plugins: { legend: { display: false }, labelData: { format: (v) => koma(v, 2) } } }) };
     }
     const messLabel = (m) => m === 'Non-mess' ? 'Non-mess' : 'Mess ' + m;
 
@@ -426,7 +428,7 @@
       h += bagianRekap(++no, 'Layanan Makan yang Diterima', ['Layanan', 'Jumlah', '% Responden'], fL.baris, 'cLayanan', 'Responden boleh memilih lebih dari satu layanan.'); g.push(() => kolomV('cLayanan', fL.label, fL.nilai, '#93bdf2'));
       if (c.nTren) { h += bagianRekap(++no, 'Perbandingan dengan 6 Bulan Lalu', ['Penilaian', 'Jumlah', '%'], C.TREN.map((t) => [esc(t), c.tren[t] || 0, pct((c.tren[t] || 0) / c.nTren)]), 'cTren6'); g.push(() => gambar('cTren6', { type: 'doughnut', data: { labels: C.TREN, datasets: [{ data: C.TREN.map((t) => c.tren[t] || 0), backgroundColor: ['#86cfa0', '#e0e0e5', '#f2a19b', '#c9d7ec'] }] }, options: { maintainAspectRatio: false, cutout: '50%', plugins: { legend: { position: 'right', labels: { boxWidth: 12 } } } } })); }
       if (c.nIns) { h += bagianRekap(++no, 'Insiden yang Pernah Dialami', ['Insiden', 'Jumlah', '% Responden'], C.INSIDEN.map((t) => [esc(A.singkat(t)) + ((t !== 'Tidak pernah' && (c.insiden[t] || 0) / c.nIns >= C.AMBANG_INSIDEN) ? ' <span class="st st-kurang">≥ ' + pct(C.AMBANG_INSIDEN) + '</span>' : ''), c.insiden[t] || 0, pct((c.insiden[t] || 0) / c.nIns)]), 'cIns');
-        g.push(() => kolomV('cIns', C.INSIDEN.map(A.singkat), C.INSIDEN.map((t) => c.insiden[t] || 0), C.INSIDEN.map((t) => t === 'Tidak pernah' ? '#86cfa0' : ((c.insiden[t] || 0) / c.nIns >= C.AMBANG_INSIDEN ? '#f2a19b' : '#f6cb7e')))); }
+        g.push(() => kolomV('cIns', C.INSIDEN.map(A.singkat), C.INSIDEN.map((t) => c.insiden[t] || 0), C.INSIDEN.map((t) => t === 'Tidak pernah' ? '#86cfa0' : ((c.insiden[t] || 0) / c.nIns >= C.AMBANG_INSIDEN ? MERAH : '#f6cb7e')))); }
       const b = butirTabelGrafik(++no, 'catering', 'cButir'); h += b.html; g.push(b.gambar);
       h += '<div class="grid2">' + kartuGrafik(++no, 'Bubble Butir: Skor vs % Tidak Puas', kanvas('cBub', 'tinggi'), 'Warna = SWOT, besar = jumlah penilaian. Kiri-atas paling mendesak.') + kartuGrafik(++no, 'Sebaran Jawaban per Butir (Likert)', kanvas('cLik', 'sangat-tinggi'), 'Merah = tidak puas, abu = cukup, hijau = puas.') + '</div>';
       g.push(() => bubbleButir('cBub', 'catering')); g.push(() => likert('cLik', 'catering'));
@@ -552,7 +554,7 @@
         l: belum.length ? belum.map((b) => 'Belum/mendekati target: ' + esc(b.kpi) + ' – aktual ' + koma(b.aktual, b.sat === 'skor' ? 2 : 1) + (b.sat === '%' ? '%' : '') + ' vs target ' + (b.arah === 'Turun' ? '≤ ' : '≥ ') + koma(b.target, b.sat === 'skor' ? 2 : 0) + (b.sat === '%' ? '%' : '')) : ['Semua KPI yang memiliki data telah tercapai.'] });
 
       S.push({ j: '12. Prioritas & Rekomendasi Tindak Lanjut', p: ['Disusun dari gabungan SWOT, BCG, dan Balanced Scorecard (skor prioritas: Threat +3, Weakness +2, Question Mark +2/Dog +1, KPI belum tercapai +2/mendekati +1).'],
-        l: H.integrasi.map((i, k) => '<b>' + (k + 1) + '. ' + esc(i.nama) + ' – ' + esc(i.prio) + '</b> (' + esc(i.waktu) + ')' + (i.alasan.length ? '<br><span class="meta">Dasar: ' + esc(i.alasan.join('; ')) + '</span>' : '') + '<br>' + esc(i.tindakan)), o: true });
+        l: H.integrasi.map((i, k) => '<b' + (i.skor >= 5 ? ' class="teks-merah"' : '') + '>' + (k + 1) + '. ' + esc(i.nama) + ' – ' + esc(i.prio) + '</b> (' + esc(i.waktu) + ')' + (i.alasan.length ? '<br><span class="meta">Dasar: ' + esc(i.alasan.join('; ')) + '</span>' : '') + '<br>' + esc(i.tindakan)), o: true });
 
       S.push({ j: 'Catatan', p: ['Resume disusun otomatis dari data survei per ' + new Date().toLocaleString('id-ID') + ' dan perlu ditinjau oleh tim catering, housekeeping, dan HSE sebelum dijadikan keputusan. Survei bersifat anonim; jumlah responden yang kecil pada satu mess atau periode membuat hasil lebih mudah berubah.'] });
       return S;

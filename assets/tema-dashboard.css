@@ -99,4 +99,19 @@ td.sel-kritis { font-weight: 700 !important; }
 .swot .q.T, .swot .q.bcg-QuestionMark { box-shadow: inset 4px 0 0 var(--merah-tegas); }
 .swot .q.T h3 { color: var(--merah-tegas); }
 .swot .q.bcg-QuestionMark h3 { color: #c25e00; }
-.legenda-heat::after { content: "Merah tegas = skor di bawah 3,00"; font-size: 12px; color: var(--merah-tegas); font-weight: 600; margin-left: 8px; }
+
+/* Legenda KPI */
+.legenda-kpi { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12px; color: var(--muted); margin: 8px 0; }
+.legenda-kpi span, .legenda-heat span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda-kpi i, .legenda-heat span i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.legenda-kpi em { font-style: normal; color: #86868b; }
+.legenda-heat { gap: 6px 14px; }
+.legenda-heat span i { width: 12px; }
+/* Treemap */
+.treemap { position: relative; width: 100%; border-radius: 12px; overflow: hidden; background: #fff; }
+.tm-grup { position: absolute; box-sizing: border-box; }
+.tm-kepala { position: absolute; left: 4px; right: 4px; top: 2px; height: 18px; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; letter-spacing: .03em; }
+.tm-sel { position: absolute; box-sizing: border-box; border: 2px solid #fff; border-radius: 8px; padding: 6px 8px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; transition: filter .15s; cursor: default; }
+.tm-sel:hover { filter: brightness(.95) saturate(1.1); }
+.tm-sel b { font-size: 12px; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.tm-sel span { font-size: 17px; font-weight: 600; letter-spacing: -.02em; opacity: .85; font-variant-numeric: tabular-nums; }

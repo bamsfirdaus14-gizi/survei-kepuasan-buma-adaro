@@ -4,7 +4,7 @@
 window.SURVEI = {
   // URL Web App dari Google Apps Script (berakhiran /exec).
   // Kosongkan untuk MODE DEMO: jawaban hanya tersimpan di browser ini.
-  SCRIPT_URL: '',
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycby3KHmfpzBLq5WHdflUbAXDzuEEiJhnqp8d2F36gzX8VD1dhjL33R_euDwu9fYgRMw/exec',
 
   JUDUL: 'Survei Kepuasan Pelanggan PT. Patra Supplies and Services',
   PELANGGAN: 'PT BUMA',

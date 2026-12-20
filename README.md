@@ -5,7 +5,7 @@ Aplikasi web survei kepuasan pelanggan **anonim** untuk **PT BUMA – Site PT BU
 | Halaman | Isi |
 |---|---|
 | `index.html` | Menu pilihan survei dan formulir bertahap (ramah HP) |
-| `dashboard.html` | Dashboard bertab: Ringkasan, Catering, Laundry & Housekeeping, SWOT, BCG, BSC, Integrasi, Data, plus ekspor CSV dan cetak PDF |
+| `dashboard.html` | Dashboard bertab: Ringkasan, **Resume** (laporan naratif 12 bagian, salin / unduh Word / cetak PDF), Catering, Laundry & Housekeeping, SWOT, BCG, BSC, Integrasi, Data, plus ekspor CSV dan cetak laporan lengkap |
 
 ## Alur survei
 

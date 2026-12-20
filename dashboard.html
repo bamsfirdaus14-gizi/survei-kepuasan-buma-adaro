@@ -81,7 +81,7 @@
     Chart.defaults.color = '#5d6878';
     $('#subjudul').textContent = C.PELANGGAN + ' · ' + C.LOKASI + ' · Catering, Laundry & Housekeeping';
 
-    const TAB = [['ringkasan', 'Ringkasan'], ['catering', 'Catering'], ['lh', 'Laundry & Housekeeping'], ['swot', 'SWOT'],
+    const TAB = [['ringkasan', 'Ringkasan'], ['resume', 'Resume'], ['catering', 'Catering'], ['lh', 'Laundry & Housekeeping'], ['swot', 'SWOT'],
                  ['bcg', 'BCG Matrix'], ['bsc', 'Balanced Scorecard'], ['integrasi', 'Integrasi Strategi'], ['data', 'Data']];
     let tabAktif = 'ringkasan', DATA = [], H = null, kunci = '';
     try { kunci = sessionStorage.getItem('kunci_dashboard') || ''; } catch (e) { kunci = ''; }
@@ -175,10 +175,123 @@
         kartu('Indeks Laundry & HK', H.nLH ? koma(H.lh.indeks, 1) + '%' : '–', H.lh.kat) +
         kartu('Skor Balanced Scorecard', pct(H.bsc.total), H.bsc.kat(H.bsc.total)) +
         kartu('Unit Prioritas 1', H.integrasi.filter((i) => i.skor >= 5).length, 'tindakan ≤ 1 bulan', H.integrasi.some((i) => i.skor >= 5) ? 'merah' : '') +
-        '</div><section class="card resume"><h2>Resume</h2>' + resume() + '</section>' +
+        '</div><section class="card resume"><h2>Resume Singkat</h2>' + resume() + '<p class="no-print"><button type="button" class="tombol sekunder kecil" id="keResume">Baca resume lengkap →</button></p></section>' +
         '<section class="card"><h2>Skor per Unit Layanan</h2><p class="ket">Skala 1–5 · garis putus = target 4,00 · <span style="color:#12355b;font-weight:600">■ Catering</span> <span style="color:#2a8c82;font-weight:600">■ Laundry &amp; HK</span></p><div class="chart-box"><canvas id="gUnit"></canvas></div></section>';
+      $('#keResume').addEventListener('click', () => { tampilTab('resume'); window.scrollTo({ top: 0 }); });
       const u = H.units.filter((x) => x.mean != null);
       barH('gUnit', u.map((x) => x.nama), u.map((x) => +x.mean.toFixed(2)), u.map((x) => W_GRUP[x.grup]));
+    };
+
+
+    // ---------- RESUME (laporan naratif lengkap) ----------
+    const KATA_UMUM = ('yang dan di ke dari untuk dengan ini itu ada tidak agar bisa sudah belum saja juga atau pada karena jadi kalau kami saya kita ' +
+      'sangat sering kadang lagi mohon tolong harap supaya dalam akan masih sama seperti setiap hari nya lah pun biar buat kasih sih dong udah aja yg dgn utk ' +
+      'gk ga gak nggak ngak tdk sdh blm bgt banget aman baik bagus cukup semua menu makanan perlu lebih kalo pas jika ok oke').split(' ');
+    function kataSering(list, k) {
+      const h = {};
+      list.forEach((x) => String(x.t).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).forEach((w) => { if (w.length > 2 && KATA_UMUM.indexOf(w) < 0) h[w] = (h[w] || 0) + 1; }));
+      return Object.keys(h).filter((w) => h[w] > 1).sort((a, b) => h[b] - h[a]).slice(0, k).map((w) => w + ' (' + h[w] + ')');
+    }
+    function susunResume() {
+      const c = H.catering, rows = H.rows, S = [];
+      const tgl = rows.map((r) => r._t).filter(Boolean).sort((a, b) => a - b);
+      const periode = tgl.length ? tgl[0].toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + ' s.d. ' + tgl[tgl.length - 1].toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
+      const filt = [['#fBulan', 'periode '], ['#fMess', ''], ['#fSumber', 'sumber ']].filter((f) => $(f[0]).value).map((f) => f[1] + $(f[0]).selectedOptions[0].textContent);
+      const pctDari = (obj, total, n) => Object.keys(obj).sort((a, b) => obj[b] - obj[a]).slice(0, n).map((k) => k + ' ' + pct(obj[k] / total));
+      const unitC = H.units.filter((u) => u.grup === 'catering' && u.mean != null), unitL = H.units.filter((u) => u.grup === 'lh' && u.mean != null);
+      const it = H.items.filter((i) => i.mean != null);
+
+      S.push({ j: '1. Ringkasan Umum', p: [
+        'Survei kepuasan pelanggan PT. Patra Supplies and Services di ' + C.LOKASI + ' diikuti oleh <b>' + H.n + ' responden</b> pada periode ' + periode + (filt.length ? ' (filter: ' + esc(filt.join(', ')) + ')' : '') + '. ' +
+        H.nCat + ' responden menilai layanan catering dan ' + H.nLH + ' responden (penghuni mess) menilai laundry & housekeeping.',
+        H.nCat ? 'Indeks Kepuasan Catering mencapai <b>' + koma(c.indeks, 1) + '%</b> dengan kategori <b>' + c.kat + '</b> (rata-rata ' + koma(c.meanK) + ' dari 5); ' + pct(c.pPuas) + ' responden menyatakan puas atau sangat puas.' : 'Belum ada data catering.',
+        H.nLH ? 'Indeks Kepuasan Laundry & Housekeeping mencapai <b>' + koma(H.lh.indeks, 1) + '%</b> (' + H.lh.kat + ').' : 'Belum ada data laundry & housekeeping.',
+        'Skor Balanced Scorecard total <b>' + pct(H.bsc.total) + '</b> (' + H.bsc.kat(H.bsc.total) + '). Unit Prioritas 1: <b>' + (H.integrasi.filter((i) => i.skor >= 5).map((i) => esc(i.nama)).join(', ') || 'tidak ada') + '</b>.'] });
+
+      const prof = [];
+      if (H.nCat) {
+        prof.push('Posisi terbanyak: ' + esc(pctDari(H.profil.posisi, H.nCat, 3).join(', ')) + '.');
+        prof.push('Layanan yang diterima: ' + esc(pctDari(H.profil.layanan, H.nCat, 4).join(', ')) + '.');
+        prof.push('Shift: ' + esc(pctDari(H.profil.shift, H.nCat, 3).join(', ')) + '.');
+      }
+      const messN = {}; rows.forEach((r) => { if (r.mess) messN[r.mess] = (messN[r.mess] || 0) + 1; });
+      if (Object.keys(messN).length) prof.push('Tempat tinggal: ' + esc(Object.keys(messN).sort((a, b) => messN[b] - messN[a]).map((m) => (m === 'Non-mess' ? 'Non-mess' : 'Mess ' + m) + ' ' + messN[m]).join(', ')) + ' responden.');
+      prof.push('Sumber data: ' + esc(Object.keys(H.profil.sumber).map((k) => k + ' ' + H.profil.sumber[k]).join(', ')) + '.');
+      S.push({ j: '2. Profil Responden', p: prof });
+
+      if (unitC.length) {
+        const u = unitC.slice().sort((a, b) => b.mean - a.mean);
+        S.push({ j: '3. Penilaian Layanan Catering', p: ['Aspek tertinggi <b>' + esc(u[0].nama) + '</b> (' + koma(u[0].mean) + '), terendah <b>' + esc(u[u.length - 1].nama) + '</b> (' + koma(u[u.length - 1].mean) + ').'],
+          l: u.map((x) => esc(x.nama) + ': skor ' + koma(x.mean) + ' · ' + pct(x.puas) + ' penilaian puas · dianggap penting oleh ' + pct(x.pPenting)) });
+      }
+      if (unitL.length) {
+        const rowsLH = rows.filter((r) => r._lh);
+        const perMess = C.MESS.map((m) => { const rr = rowsLH.filter((r) => r.mess === m); const v = []; unitL.forEach((u) => C.UNIT.filter((x) => x.nama === u.nama)[0].butir.forEach((b) => rr.forEach((r) => { if (r[b.id] != null) v.push(r[b.id]); }))); return { m: m, n: rr.length, s: A.rata(v) }; }).filter((x) => x.n);
+        const pm = perMess.slice().sort((a, b) => b.s - a.s);
+        S.push({ j: '4. Penilaian Laundry & Housekeeping', p: [unitL.map((u) => esc(u.nama) + ' skor <b>' + koma(u.mean) + '</b> (' + pct(u.puas) + ' penilaian puas)').join('; ') + '.',
+          pm.length > 1 ? 'Mess dengan skor tertinggi: <b>' + esc(pm[0].m) + '</b> (' + koma(pm[0].s) + '); terendah: <b>' + esc(pm[pm.length - 1].m) + '</b> (' + koma(pm[pm.length - 1].s) + ').' : ''].filter(Boolean),
+          l: it.filter((i) => i.grup === 'lh').map((i) => esc(i.nama) + ': ' + koma(i.mean) + ' (' + N_KAT[i.kat] + ')') });
+      }
+
+      const kuat = it.filter((i) => i.kat === 'S').sort((a, b) => b.mean - a.mean).slice(0, 5);
+      S.push({ j: '5. Kekuatan Utama', p: kuat.length ? [] : ['Belum ada butir dengan skor ≥ ' + koma(C.AMBANG_KUAT) + '.'],
+        l: kuat.map((i) => '<b>' + esc(i.nama) + '</b> (' + esc(i.unit) + ') – skor ' + koma(i.mean) + ', ' + pct(i.puas) + ' puas').concat(H.ekstra.catering.S.map(esc)) });
+
+      const lemah = it.filter((i) => i.kat === 'W' || i.kat === 'O').sort((a, b) => a.mean - b.mean).slice(0, 6);
+      S.push({ j: '6. Area yang Perlu Diperbaiki', p: lemah.length ? [] : ['Tidak ada butir dengan skor di bawah ' + koma(C.AMBANG_KUAT) + '.'],
+        l: lemah.map((i) => '<b>' + esc(i.nama) + '</b> (' + esc(i.unit) + ') – skor ' + koma(i.mean) + ' [' + (i.kat === 'W' ? 'Kelemahan' : 'Peluang perbaikan') + ']') });
+
+      const ancam = it.filter((i) => i.kat === 'T');
+      const ins = C.INSIDEN.slice(0, -1).filter((t) => c.insiden && c.insiden[t] > 0);
+      S.push({ j: '7. Keamanan Pangan, Higiene & Insiden', p: (!ancam.length && !ins.length) ? ['Tidak ditemukan butir ancaman maupun insiden pada periode ini.'] :
+        (c.nIns ? ['Responden yang tidak pernah mengalami insiden: ' + pct((c.insiden['Tidak pernah'] || 0) / c.nIns) + '.'] : []),
+        l: ancam.map((i) => '<span style="color:var(--bad)"><b>PERHATIAN:</b> ' + esc(i.nama) + ' (' + esc(i.unit) + ') – skor ' + koma(i.mean) +
+          (i.tdk >= C.AMBANG_TIDAK_PUAS ? ', ' + pct(i.tdk) + ' responden tidak puas' : ' (butir kritis di bawah target ' + koma(C.AMBANG_KUAT) + ')') + '</span>')
+          .concat(ins.map((t) => { const p = c.insiden[t] / c.nIns; return esc(t) + ': ' + c.insiden[t] + ' responden (' + pct(p) + ')' + (p >= C.AMBANG_INSIDEN ? ' – <b style="color:var(--bad)">melewati ambang ' + pct(C.AMBANG_INSIDEN) + '</b>' : ''); })) });
+
+      if (c.nTren) S.push({ j: '8. Tren Layanan Catering', p: ['Dibanding 6 bulan lalu: ' + pct(c.pBaik) + ' responden menilai lebih baik, ' + pct(c.tren[C.TREN[1]] / c.nTren) + ' sama saja, ' + pct(c.pBuruk) + ' lebih buruk, dan ' + pct(c.tren[C.TREN[3]] / c.nTren) + ' belum 6 bulan/tidak tahu.'] });
+
+      const suara = [];
+      [['c_positif', 'Kesan positif catering'], ['c_perbaiki', 'Perlu diperbaiki (catering)'], ['c_usulan', 'Usulan catering'], ['c_keluhan', 'Keluhan/kekhawatiran catering'], ['komentar_laundry', 'Komentar laundry'], ['komentar_housekeeping', 'Komentar housekeeping']].forEach((k) => {
+        const l = H.komentar(k[0]).filter((x) => !/^(tidak ada|gaada|tdk ada|pertahankan|cukup|aman|baik saja)\b/i.test(x.t));
+        if (!l.length) return;
+        const kata = kataSering(l, 6);
+        suara.push('<b>' + k[1] + '</b> (' + l.length + ' jawaban)' + (kata.length ? ' – kata sering muncul: ' + esc(kata.join(', ')) : '') + '<br><span class="kutip">' + l.slice(0, 3).map((x) => '“' + esc(x.t) + '”').join(' · ') + '</span>');
+      });
+      if (suara.length) S.push({ j: '9. Suara Responden', p: [], l: suara });
+
+      const kuad = ['Star', 'Question Mark', 'Cash Cow', 'Dog'];
+      S.push({ j: '10. Posisi Unit Layanan (BCG Matrix)', p: [], l: kuad.map((k) => { const d = H.bcg.data.filter((x) => x.kuad === k); return '<b>' + k + '</b>: ' + (d.length ? d.map((x) => esc(x.nama)).join(', ') : '–') + ' – ' + STRAT[k]; }) });
+
+      const belum = H.bsc.baris.filter((b) => b.c !== null && b.c < 1);
+      S.push({ j: '11. Capaian Balanced Scorecard', p: [H.bsc.ring.map((r) => esc(r.p) + ' ' + pct(r.skor)).join(' · ') + ' · Total ' + pct(H.bsc.total) + '.'],
+        l: belum.length ? belum.map((b) => 'Belum/mendekati target: ' + esc(b.kpi) + ' – aktual ' + koma(b.aktual, b.sat === 'skor' ? 2 : 1) + (b.sat === '%' ? '%' : '') + ' vs target ' + (b.arah === 'Turun' ? '≤ ' : '≥ ') + koma(b.target, b.sat === 'skor' ? 2 : 0) + (b.sat === '%' ? '%' : '')) : ['Semua KPI yang memiliki data telah tercapai.'] });
+
+      S.push({ j: '12. Prioritas & Rekomendasi Tindak Lanjut', p: ['Disusun dari gabungan SWOT, BCG, dan Balanced Scorecard (skor prioritas: Threat +3, Weakness +2, Question Mark +2/Dog +1, KPI belum tercapai +2/mendekati +1).'],
+        l: H.integrasi.map((i, k) => '<b>' + (k + 1) + '. ' + esc(i.nama) + ' – ' + esc(i.prio) + '</b> (' + esc(i.waktu) + ')' + (i.alasan.length ? '<br><span class="meta">Dasar: ' + esc(i.alasan.join('; ')) + '</span>' : '') + '<br>' + esc(i.tindakan)), o: true });
+
+      S.push({ j: 'Catatan', p: ['Resume disusun otomatis dari data survei per ' + new Date().toLocaleString('id-ID') + ' dan perlu ditinjau oleh tim catering, housekeeping, dan HSE sebelum dijadikan keputusan. Survei bersifat anonim; jumlah responden yang kecil pada satu mess atau periode membuat hasil lebih mudah berubah.'] });
+      return S;
+    }
+    function htmlResume(S) {
+      return S.map((s) => '<section class="res-bagian"><h3>' + s.j + '</h3>' + (s.p || []).map((x) => '<p>' + x + '</p>').join('') +
+        (s.l && s.l.length ? '<' + (s.o ? 'ol class="tanpa-nomor"' : 'ul') + '>' + s.l.map((x) => '<li>' + x + '</li>').join('') + '</' + (s.o ? 'ol' : 'ul') + '>' : '') + '</section>').join('');
+    }
+    RENDER.resume = function () {
+      const S = susunResume();
+      isi('resume').innerHTML = '<div class="aksi-resume no-print"><button class="tombol kecil" id="rSalin">📋 Salin teks</button> <button class="tombol sekunder kecil" id="rWord">⬇ Unduh Word (.doc)</button> <button class="tombol sekunder kecil" id="rCetak">🖨 Cetak / PDF resume</button> <span class="meta" id="rInfo"></span></div>' +
+        '<section class="card resume-lengkap" id="resumeIsi"><div class="kop-resume"><b>RESUME SURVEI KEPUASAN PELANGGAN</b><br>PT. Patra Supplies and Services · ' + esc(C.PELANGGAN) + ' – ' + esc(C.LOKASI) + '<br><span class="meta">Catering, Laundry &amp; Housekeeping</span></div>' + htmlResume(S) + '</section>';
+      $('#rSalin').addEventListener('click', async () => {
+        const teks = $('#resumeIsi').innerText;
+        try { await navigator.clipboard.writeText(teks); $('#rInfo').textContent = 'Teks resume disalin.'; }
+        catch (e) { const r = document.createRange(); r.selectNodeContents($('#resumeIsi')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('#rInfo').textContent = 'Teks sudah diblok – tekan Ctrl+C.'; }
+      });
+      $('#rWord').addEventListener('click', () => {
+        const html = '<html><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.4}h3{color:#12355b;font-size:13pt;margin:14pt 0 4pt}.meta,.kutip{color:#5d6878;font-size:9.5pt}ol,ul{margin-top:2pt}</style></head><body>' + $('#resumeIsi').innerHTML + '</body></html>';
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + html], { type: 'application/msword' }));
+        a.download = 'Resume-Survei-Kepuasan-' + new Date().toISOString().slice(0, 10) + '.doc'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      $('#rCetak').addEventListener('click', () => { document.body.classList.add('cetak-resume'); window.print(); document.body.classList.remove('cetak-resume'); });
     };
 
     // ---------- CATERING ----------

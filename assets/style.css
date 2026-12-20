@@ -160,6 +160,18 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .komentar .km .meta { font-size: 12px; color: var(--muted); }
 .kunci { max-width: 420px; margin: 60px auto; }
 
+/* Resume lengkap */
+.aksi-resume { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+.resume-lengkap { line-height: 1.6; }
+.kop-resume { text-align: center; border-bottom: 2px solid var(--navy); padding-bottom: 12px; margin-bottom: 8px; color: var(--navy); }
+.res-bagian h3 { color: var(--navy); font-size: 16px; margin: 18px 0 6px; }
+.res-bagian p { margin: 0 0 8px; }
+.res-bagian ul, .res-bagian ol { margin: 0 0 8px; padding-left: 20px; }
+.res-bagian li { margin-bottom: 6px; }
+.res-bagian ol.tanpa-nomor { list-style: none; padding-left: 0; }
+body.cetak-resume .panel:not([data-panel="resume"]), body.cetak-resume .kop, body.cetak-resume .tab-bar, body.cetak-resume #infoFilter { display: none !important; }
+body.cetak-resume .panel[data-panel="resume"] .judul-panel { display: none !important; }
+
 /* Tab dashboard */
 .tab-bar { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 16px; border-bottom: 2px solid var(--line); }
 .tab-bar button { font: inherit; font-size: 14px; font-weight: 600; padding: 10px 14px; border: 0; background: none; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
@@ -198,7 +210,8 @@ body.cetak-semua .panel[data-panel="data"] { display: none; }
   body { background: #fff; }
   .kop { background: #fff; color: var(--ink); border-bottom: 2px solid var(--navy); }
   .no-print, .filter { display: none !important; }
-  .panel { display: block !important; }
+  body:not(.cetak-resume) .panel { display: block !important; }
+  body.cetak-resume .panel[data-panel="resume"] { display: block !important; }
   .panel[data-panel="data"] { display: none !important; }
   .judul-panel { display: block !important; break-before: page; }
   .chart-box.sangat-tinggi { height: 480px; }

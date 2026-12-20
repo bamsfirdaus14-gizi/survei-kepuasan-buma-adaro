@@ -5,7 +5,7 @@ Aplikasi web survei kepuasan pelanggan **anonim** untuk **PT BUMA – Site PT BU
 | Halaman | Isi |
 |---|---|
 | `index.html` | Menu pilihan survei dan formulir bertahap (ramah HP) |
-| `dashboard.html` | Dashboard bertab dengan menu gelembung (bubble): Ringkasan, **Rekap** (kartu KPI + tabel dan grafik per bagian ala dashboard spreadsheet), **Visualisasi** (tren bulanan, heatmap mess × aspek dan butir × bulan, waterfall indeks, bubble chart, sebaran Likert, radar, donut, insiden), **Resume** (laporan naratif 12 bagian, salin / unduh Word / cetak PDF), Catering, Laundry & Housekeeping, SWOT, BCG, BSC, Integrasi, Data, plus ekspor CSV dan cetak laporan lengkap |
+| `dashboard.html` | Dashboard bertab dengan menu gelembung (bubble): Ringkasan, **Rekap & Visualisasi** (sub-menu Data Umum, Data Catering, Data HKL: kartu KPI, tabel + grafik, tren, heatmap, waterfall, bubble, Likert, radar), **Resume** (laporan naratif 12 bagian, salin / unduh Word / cetak PDF), Catering, Laundry & Housekeeping, SWOT, BCG, BSC, Integrasi, Data, plus ekspor CSV dan cetak laporan lengkap |
 
 ## Alur survei
 

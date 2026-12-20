@@ -10,8 +10,7 @@
 <body>
   <header class="kop">
     <div class="wrap">
-      <p class="merek">PT. Patra Supplies and Services</p>
-      <h1 id="judul">Survei Kepuasan Pelanggan</h1>
+      <h1 id="judul">Survei Kepuasan Pelanggan PT. Patra Supplies and Services</h1>
       <p class="sub" id="subjudul"></p>
     </div>
   </header>
@@ -89,7 +88,7 @@
 
     document.title = C.JUDUL;
     $('#judul').textContent = C.JUDUL;
-    $('#subjudul').textContent = C.PELANGGAN + ' · ' + C.LOKASI;
+    $('#subjudul').textContent = C.LOKASI;
     $('#pembuka').innerHTML = C.PEMBUKA.map((p) => '<p>' + esc(isi(p)) + '</p>').join('');
     if (DataSurvei.modeDemo()) $('#bannerDemo').hidden = false;
 
@@ -112,15 +111,18 @@
       '</div><div class="pesan-galat">Pilih salah satu skor.</div></div>';
     const keteranganSkala = '<div class="skala-info">' + C.SKALA.map((s, i) => '<div><b>' + (i + 1) + '</b>' + esc(s) + '</div>').join('') + '</div>';
     const opsiMess = (denganNonMess) => '<select name="mess"><option value="">– Pilih –</option>' +
-      C.MESS.map((m) => '<option value="' + esc(m) + '">Mess ' + esc(m) + '</option>').join('') +
-      (denganNonMess ? '<option value="' + NON_MESS + '">' + esc(C.LABEL_NON_MESS) + '</option>' : '') + '</select>';
+      (denganNonMess ? '<option value="' + NON_MESS + '">' + esc(C.LABEL_NON_MESS) + '</option>' : '') +
+      C.MESS.slice().sort().map((m) => '<option value="' + esc(m) + '">Mess ' + esc(m) + '</option>').join('') + '</select>';
+    // pilihan jabatan: nama utama tebal, contoh dalam kurung lebih kecil di baris bawah
+    const opsiJabatan = (name, list) => '<div class="opsi-list">' + list.map((v) => { const m = String(v).match(/^(.*?)\s*\((.*)\)\s*$/), utama = m ? m[1] : v;
+      return '<label class="opsi opsi-jabatan"><input type="radio" name="' + name + '" value="' + esc(utama) + '"><span><b>' + esc(utama) + '</b>' + (m ? '<small>(' + esc(m[2]) + ')</small>' : '') + '</span></label>'; }).join('') + '</div>';
 
     // ---------- Definisi langkah ----------
     const LANGKAH = {
       profil: {
         judul: 'Data Responden', html: () =>
           '<section class="card"><h2>Data Responden</h2><p class="ket">Anonim – tidak perlu menulis nama. Data hanya untuk pengelompokan hasil.</p>' +
-          field('Posisi / jabatan', '<select name="posisi"><option value="">– Pilih –</option>' + C.PROFIL.posisi.map((p) => '<option>' + esc(p) + '</option>').join('') + '</select>', { cek: 'select:posisi' }) +
+          field('Posisi / jabatan', opsiJabatan('posisi', C.PROFIL.posisi), { cek: 'radio:posisi' }) +
           field('Tempat tinggal', opsiMess(true), { cek: 'select:mess', bantu: 'Penghuni mess akan dilanjutkan ke penilaian Laundry & Housekeeping.' }) +
           field('Layanan catering yang Anda terima', opsiCek('layanan', C.PROFIL.layanan) +
             '<input type="text" name="layanan_lain" placeholder="Lainnya (opsional)" maxlength="80" style="margin-top:8px">', { cek: 'cek:layanan', bantu: 'Boleh pilih lebih dari satu.' }) +
@@ -268,7 +270,7 @@
       j.mess = mess;
       if (jalur === 'catering') {
         const prof = $('[data-tahap="profil"]');
-        j.posisi = prof.querySelector('select[name="posisi"]').value;
+        j.posisi = (prof.querySelector('input[name="posisi"]:checked') || {}).value || '';
         j.layanan = daftar('layanan').concat(form.elements.layanan_lain.value.trim() ? [form.elements.layanan_lain.value.trim()] : []).join(', ');
         j.shift = nilai('shift'); j.lama = nilai('lama'); j.waktu_makan = daftar('waktu_makan').join(', ');
         const tanpaPM = $('[name="tanpa_packmeal"]').checked;

@@ -16,20 +16,21 @@ window.SURVEI = {
     'Survei bersifat ANONIM – tidak perlu menuliskan nama. Atas waktu dan perhatian yang diberikan, kami mengucapkan banyak terima kasih.'
   ],
 
-  MESS: ['Diamond', 'Emerald', 'Kalimaya', 'Ruby', 'Topaz', 'Zamrud', 'Saphire'],
-  LABEL_NON_MESS: 'Non-mess / Out Camp (tidak tinggal di mess)',
+  MESS: ['Diamond', 'Emerald', 'Kalimaya', 'Ruby', 'Saphire', 'Topaz', 'Zamrud'],   // urut abjad
+  LABEL_NON_MESS: 'Out Camp (tidak tinggal di mess)',
 
   SKALA: ['Sangat tidak puas', 'Tidak puas', 'Cukup', 'Puas', 'Sangat puas'],
 
   // ---------------- Profil responden (jalur Catering) ----------------
   PROFIL: {
-    posisi: ['Operator Alat Berat (Dozer, Excavator, Grader, HD, Support Equipment, Water Truck)',
-             'Mekanik / Plant (Electrician, Fuelman, Lubeman, Mechanic, Tyreman, Welder)',
-             'Pekerja Lapangan (Blaster, ERT, Geologist, HSE/Environment, Hydrology, Pit Control, QC, Sipil, Surveyor)',
-             'Pekerja Kantor (Admin, Dispatcher, Document Controller, Finance, FS, HR, IR / ER, IT, Planner, Procurement, Sekretaris, Trainer)',
-             'Pekerja Pendukung (Catering, Driver, Housekeeping, Klinik/Medic, Security, Warehouse / Logistik, dll.)',
+    // Teks utama (sebelum kurung) = nilai yang disimpan & dianalisis; isi kurung = contoh singkat.
+    posisi: ['Operator Alat Berat (Dozer, Excavator, HD, Grader)',
+             'Mekanik / Plant (Mechanic, Electrician, Welder, Tyreman)',
+             'Pekerja Lapangan (Surveyor, Geologist, HSE, Pit Control)',
+             'Pekerja Kantor (Admin, HR, Finance, IT)',
+             'Pekerja Pendukung (Driver, Security, Medic, Catering)',
              'Pengawas (Foreman, Group Leader, Supervisor)',
-             'Superintendent / Manajemen (Dept Head, Manager, PJO, Superintendent)',
+             'Superintendent / Manajemen (Dept Head, Manager, PJO)',
              'Lainnya'],
     layanan: ['Prasmanan di mess', 'Pack meal di lokasi kerja', 'Prasmanan di Kantin Mainshop', 'Prasmanan di Kantin Office T300'],
     shift: ['Rotasi 2 shift', 'Non-shift (office hour)', 'Night shift saja'],

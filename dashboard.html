@@ -196,7 +196,7 @@
       const pilih = (el, nilai, label) => { const lama = el.value; el.innerHTML = '<option value="">Semua</option>' + nilai.map((v) => '<option value="' + esc(v) + '">' + esc(label ? label(v) : v) + '</option>').join(''); if (nilai.indexOf(lama) >= 0) el.value = lama; };
       const unik = (k) => Array.from(new Set(DATA.map((r) => r[k]).filter(Boolean))).sort();
       pilih($('#fBulan'), unik('_bulan').reverse(), labelBulan);
-      pilih($('#fMess'), C.MESS.filter((m) => DATA.some((r) => r.mess === m)).concat(DATA.some((r) => r.mess === 'Non-mess') ? ['Non-mess'] : []), (v) => v === 'Non-mess' ? 'Non-mess / Out Camp' : 'Mess ' + v);
+      pilih($('#fMess'), (DATA.some((r) => r.mess === 'Non-mess') ? ['Non-mess'] : []).concat(C.MESS.filter((m) => DATA.some((r) => r.mess === m))), (v) => v === 'Non-mess' ? 'Out Camp (Non-mess)' : 'Mess ' + v);
       pilih($('#fSumber'), unik('sumber'));
     }
     function terfilter(abaikanBulan) {
@@ -437,7 +437,7 @@
           'Status: Baik ≥ ' + koma(C.AMBANG_KUAT) + ' · Cukup ' + koma(C.AMBANG_LEMAH) + '–' + koma(C.AMBANG_KUAT - 0.01) + ' · Kurang < ' + koma(C.AMBANG_LEMAH) + '.'),
         gambar: () => kolomV(id, us.map((u) => u.nama), us.map((u) => +u.mean.toFixed(2)), us.map((u) => kpiSkor(u.mean)), { scales: skalaSkor, plugins: { legend: { display: false }, labelData: { format: (v) => koma(v, 2) } } }) };
     }
-    const messLabel = (m) => m === 'Non-mess' ? 'Non-mess' : 'Mess ' + m;
+    const messLabel = (m) => m === 'Non-mess' ? 'Out Camp' : 'Mess ' + m;
 
     const SUB = { umum: 'Data Umum', catering: 'Data Catering', hkl: 'Data HKL' };
     RENDER.rekap = function () {
@@ -469,10 +469,10 @@
         { label: 'Skor', data: us.map((u) => +u.mean.toFixed(2)), borderColor: W_GRUP.catering, backgroundColor: 'rgba(143,180,239,.28)', pointBackgroundColor: us.map((u) => kpiSkor(u.mean)), pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 6 },
         { label: 'Target', data: us.map(() => C.AMBANG_KUAT), borderColor: '#f2a19b', borderDash: [5, 4], pointRadius: 0, fill: false }] },
         options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { r: { min: 1, max: 5, ticks: { stepSize: 1, backdropColor: 'transparent' } } } } }));
-      const messL = C.MESS.concat(['Non-mess']).filter((m) => rows.some((r) => r.mess === m)), messN = messL.map((m) => rows.filter((r) => r.mess === m).length);
+      const messL = ['Non-mess'].concat(C.MESS).filter((m) => rows.some((r) => r.mess === m)), messN = messL.map((m) => rows.filter((r) => r.mess === m).length);
       if (messL.length) {
         h += bagianRekap(++no, 'Responden per Mess', ['Tempat tinggal', 'Jumlah', '%', 'Isi catering', 'Isi HKL'], messL.map((m, i) => { const rr = rows.filter((r) => r.mess === m); return [esc(messLabel(m)), messN[i], pct(messN[i] / H.n), rr.filter((r) => r._cat).length, rr.filter((r) => r._lh).length]; }), 'uMess');
-        g.push(() => kolomV('uMess', messL, messN, messL.map((m) => m === 'Non-mess' ? '#d1d1d6' : '#8fb4ef')));
+        g.push(() => kolomV('uMess', messL.map((m) => m === 'Non-mess' ? 'Out Camp' : m), messN, messL.map((m) => m === 'Non-mess' ? '#d1d1d6' : '#8fb4ef')));
         const ua = C.UNIT.filter((u) => H.units.some((x) => x.nama === u.nama && x.mean != null)), mr = messL.map((m) => rows.filter((r) => r.mess === m));
         h += kartuGrafik(++no, 'Heatmap Mess × Unit Layanan', heatmap('Tempat tinggal', messL.map((m, i) => messLabel(m) + ' (' + messN[i] + ')'), ua.map((u) => u.nama), (i, j) => rataButir(mr[i], idsUnit(ua[j]))));
         const bm = C.MESS.map((m) => { const rr = rows.filter((r) => r.mess === m); return { m: m, n: rr.length, c: rataButir(rr, idsGrup('catering')).m, l: rataButir(rr, idsGrup('lh')).m }; }).filter((x) => x.n && x.c != null && x.l != null);
@@ -606,7 +606,7 @@
         prof.push('Shift: ' + esc(pctDari(H.profil.shift, H.nCat, 3).join(', ')) + '.');
       }
       const messN = {}; rows.forEach((r) => { if (r.mess) messN[r.mess] = (messN[r.mess] || 0) + 1; });
-      if (Object.keys(messN).length) prof.push('Tempat tinggal: ' + esc(Object.keys(messN).sort((a, b) => messN[b] - messN[a]).map((m) => (m === 'Non-mess' ? 'Non-mess' : 'Mess ' + m) + ' ' + messN[m]).join(', ')) + ' responden.');
+      if (Object.keys(messN).length) prof.push('Tempat tinggal: ' + esc(Object.keys(messN).sort((a, b) => messN[b] - messN[a]).map((m) => (m === 'Non-mess' ? 'Out Camp' : 'Mess ' + m) + ' ' + messN[m]).join(', ')) + ' responden.');
       prof.push('Sumber data: ' + esc(Object.keys(H.profil.sumber).map((k) => k + ' ' + H.profil.sumber[k]).join(', ')) + '.');
       S.push({ j: '2. Profil Responden', p: prof });
 

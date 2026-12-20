@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Survei Kepuasan Pelanggan – PT. Patra Supplies and Services</title>
+  <meta name="description" content="Formulir survei kepuasan pelanggan layanan catering, laundry, dan housekeeping.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="kop">
+    <div class="wrap">
+      <p class="merek">PT. Patra Supplies and Services</p>
+      <h1 id="judul">Survei Kepuasan Pelanggan</h1>
+      <p class="sub" id="subjudul"></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="bannerDemo" class="banner demo" hidden>
+      <b>Mode demo.</b> Alamat penyimpanan (SCRIPT_URL) belum diisi di <code>config.js</code>, jadi jawaban hanya tersimpan di browser ini.
+    </div>
+
+    <form id="formSurvei" novalidate>
+      <section class="card pembuka" id="pembuka"></section>
+
+      <section class="card">
+        <h2>Data Responden</h2>
+        <p class="ket"><span class="wajib">*</span> Menunjukkan pertanyaan yang wajib diisi</p>
+        <div class="field" data-wajib="nama">
+          <label class="judul" for="nama">Nama<span class="wajib">*</span></label>
+          <input type="text" id="nama" name="nama" autocomplete="name" maxlength="80">
+          <div class="pesan-galat">Nama wajib diisi.</div>
+        </div>
+        <div class="field" data-wajib="mess_area">
+          <label class="judul" for="mess_area">Mess Area<span class="wajib">*</span>
+            <span class="bantu">Penghuni mess akan menilai Catering, Laundry, dan Housekeeping. Non-mess / Out Camp hanya menilai Catering.</span></label>
+          <select id="mess_area" name="mess_area"></select>
+          <div class="pesan-galat">Pilih mess area terlebih dahulu.</div>
+        </div>
+        <div class="field" data-wajib="lokasi_kerja">
+          <label class="judul" for="lokasi_kerja">Lokasi Kerja<span class="wajib">*</span></label>
+          <input type="text" id="lokasi_kerja" name="lokasi_kerja" maxlength="80">
+          <div class="pesan-galat">Lokasi kerja wajib diisi.</div>
+        </div>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </section>
+
+      <section class="card">
+        <h2>Petunjuk Penilaian</h2>
+        <p class="ket">Berikut beberapa aspek pelayanan jasa Catering, Laundry, dan Housekeeping yang membutuhkan penilaian Bapak/Ibu. Mohon pilih skor sesuai keterangan berikut.</p>
+        <div class="skala-info" id="skalaInfo"></div>
+      </section>
+
+      <div id="daftarLayanan"></div>
+
+      <div class="baris-kirim">
+        <span class="progres" id="progres" aria-live="polite"></span>
+        <button type="submit" class="tombol" id="tombolKirim">Kirim Jawaban</button>
+      </div>
+      <div id="pesanKirim" class="banner galat" role="alert" hidden></div>
+    </form>
+
+    <section class="card terimakasih" id="terimakasih" hidden>
+      <div class="centang" aria-hidden="true">✓</div>
+      <h2 style="margin-top:12px">Terima kasih!</h2>
+      <p>Jawaban Bapak/Ibu sudah kami terima dan akan menjadi bahan peningkatan layanan kami.</p>
+      <button type="button" class="tombol sekunder" id="isiLagi">Isi survei baru</button>
+    </section>
+
+    <p class="kaki">PT. Patra Supplies and Services</p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="assets/data.js"></script>
+  <script>
+  (function () {
+    const C = window.SURVEI;
+    const $ = (s) => document.querySelector(s);
+    const isi = (t) => t.replace('{PELANGGAN}', C.PELANGGAN).replace('{LOKASI}', C.LOKASI);
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    document.title = C.JUDUL;
+    $('#judul').textContent = C.JUDUL;
+    $('#subjudul').textContent = C.PELANGGAN + ' · ' + C.LOKASI;
+    $('#pembuka').innerHTML = C.PEMBUKA.map((p) => '<p>' + esc(isi(p)) + '</p>').join('');
+    $('#skalaInfo').innerHTML = C.SKALA.map((s, i) => '<div><b>' + (i + 1) + '</b>' + esc(s) + '</div>').join('');
+    if (DataSurvei.modeDemo()) $('#bannerDemo').hidden = false;
+
+    // Pilihan mess
+    const OUT = '-';
+    $('#mess_area').innerHTML = '<option value="">– Pilih mess area –</option>' +
+      C.MESS.map((m) => '<option value="' + esc(m) + '">' + esc(m) + '</option>').join('') +
+      '<option value="' + OUT + '">' + esc(C.LABEL_OUT_CAMP) + '</option>';
+
+    // Bangun pertanyaan
+    const semuaButir = [];   // { id, layanan }
+    $('#daftarLayanan').innerHTML = C.LAYANAN.map(function (l) {
+      const butir = l.butir.map(function (b) {
+        semuaButir.push({ id: b.id, l: l });
+        const opsi = C.SKALA.map(function (s, i) {
+          const id = b.id + '_' + (i + 1);
+          return '<input type="radio" id="' + id + '" name="' + b.id + '" value="' + (i + 1) + '">' +
+                 '<label for="' + id + '"><b>' + (i + 1) + '</b>' + esc(s) + '</label>';
+        }).join('');
+        return '<div class="butir" data-butir="' + b.id + '" role="radiogroup" aria-labelledby="t_' + b.id + '">' +
+               '<div class="tanya" id="t_' + b.id + '">' + esc(b.nama) + '<span class="wajib">*</span></div>' +
+               '<div class="pilihan">' + opsi + '</div>' +
+               '<div class="pesan-galat">Pilih salah satu skor.</div></div>';
+      }).join('');
+      return '<section class="card" data-layanan="' + l.id + '"' + (l.khususMess ? ' data-khusus-mess="1" hidden' : '') + '><h2>' + esc(l.nama) + '</h2>' +
+             (l.khususMess ? '<p class="ket">Khusus penghuni mess.</p>' : '') + butir +
+             '<div class="field"><label class="judul" for="' + l.komentar + '">Komentar ' + esc(l.nama.replace('Pelayanan ', '')) +
+             '<span class="bantu">Opsional – saran atau keluhan</span></label>' +
+             '<textarea id="' + l.komentar + '" name="' + l.komentar + '" maxlength="1000"></textarea></div></section>';
+    }).join('') +
+      '<div class="banner demo" id="infoMess">Pilih <b>Mess Area</b> di atas terlebih dahulu. Penghuni mess akan melanjutkan ke penilaian Laundry dan Housekeeping.</div>';
+
+    const form = $('#formSurvei');
+    const penghuniMess = () => { const v = form.elements.mess_area.value; return v !== '' && v !== OUT; };
+    const layananAktif = (l) => !l.khususMess || penghuniMess();
+    const butirAktif = () => semuaButir.filter((b) => layananAktif(b.l)).map((b) => b.id);
+
+    function aturMess() {
+      const v = form.elements.mess_area.value;
+      document.querySelectorAll('[data-khusus-mess]').forEach((s) => { s.hidden = !penghuniMess(); });
+      $('#infoMess').hidden = v !== '';
+      hitungProgres();
+    }
+    function hitungProgres() {
+      const aktif = butirAktif();
+      const terjawab = aktif.filter((id) => form.querySelector('input[name="' + id + '"]:checked')).length;
+      $('#progres').textContent = terjawab + ' dari ' + aktif.length + ' penilaian terisi';
+    }
+    form.addEventListener('change', function (e) {
+      const b = e.target.closest('.butir'); if (b) b.classList.remove('galat');
+      if (e.target.name === 'mess_area') { e.target.closest('.field').classList.remove('galat'); aturMess(); }
+      hitungProgres();
+    });
+    form.addEventListener('input', function (e) {
+      const f = e.target.closest('.field'); if (f) f.classList.remove('galat');
+    });
+    aturMess();
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      $('#pesanKirim').hidden = true;
+      let galatPertama = null;
+      ['nama', 'mess_area', 'lokasi_kerja'].forEach(function (id) {
+        const el = form.elements[id];
+        const salah = !el.value.trim();
+        el.closest('.field').classList.toggle('galat', salah);
+        if (salah && !galatPertama) galatPertama = el;
+      });
+      butirAktif().forEach(function (id) {
+        const salah = !form.querySelector('input[name="' + id + '"]:checked');
+        const box = form.querySelector('[data-butir="' + id + '"]');
+        box.classList.toggle('galat', salah);
+        if (salah && !galatPertama) galatPertama = box;
+      });
+      if (galatPertama) {
+        galatPertama.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (galatPertama.focus) galatPertama.focus({ preventScroll: true });
+        return;
+      }
+      if (form.elements.website.value) return; // jebakan bot
+
+      const jawaban = {
+        nama: form.elements.nama.value.trim(),
+        mess_area: form.elements.mess_area.value.trim(),
+        lokasi_kerja: form.elements.lokasi_kerja.value.trim()
+      };
+      C.LAYANAN.forEach(function (l) {
+        const aktif = layananAktif(l);
+        l.butir.forEach((b) => { jawaban[b.id] = aktif ? Number(form.querySelector('input[name="' + b.id + '"]:checked').value) : ''; });
+        jawaban[l.komentar] = aktif ? form.elements[l.komentar].value.trim() : '';
+      });
+
+      const tombol = $('#tombolKirim');
+      tombol.disabled = true; tombol.textContent = 'Mengirim…';
+      try {
+        await DataSurvei.kirim(jawaban);
+        form.hidden = true;
+        $('#terimakasih').hidden = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        $('#pesanKirim').textContent = 'Jawaban belum terkirim: ' + err.message + '. Periksa koneksi internet lalu coba lagi.';
+        $('#pesanKirim').hidden = false;
+      } finally {
+        tombol.disabled = false; tombol.textContent = 'Kirim Jawaban';
+      }
+    });
+
+    $('#isiLagi').addEventListener('click', function () {
+      form.reset(); form.hidden = false; $('#terimakasih').hidden = true; aturMess();
+      window.scrollTo({ top: 0 });
+    });
+  })();
+  </script>
+</body>
+</html>

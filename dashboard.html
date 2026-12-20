@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Dashboard Survei Kepuasan Pelanggan</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="kop">
+    <div class="wrap lebar">
+      <p class="merek">PT. Patra Supplies and Services · Dashboard</p>
+      <h1 id="judul">Dashboard Survei Kepuasan Pelanggan</h1>
+      <p class="sub" id="subjudul"></p>
+      <div class="aksi-kop no-print">
+        <button class="tombol sekunder kecil" id="btnMuat">↻ Muat ulang</button>
+        <button class="tombol sekunder kecil" id="btnCsv">⬇ Ekspor CSV</button>
+        <button class="tombol sekunder kecil" onclick="window.print()">🖨 Cetak / PDF</button>
+        <a class="tombol sekunder kecil" href="index.html">Buka formulir</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap lebar">
+    <!-- Gerbang kunci (mode online) -->
+    <section class="card kunci" id="gerbang" hidden>
+      <h2>Masuk Dashboard</h2>
+      <p class="ket">Masukkan kunci dashboard (DASHBOARD_KEY di Apps Script).</p>
+      <form id="formKunci">
+        <input type="password" id="inpKunci" autocomplete="current-password" placeholder="Kunci dashboard">
+        <div class="baris-kirim"><span></span><button class="tombol" type="submit">Masuk</button></div>
+        <div id="galatKunci" class="banner galat" hidden></div>
+      </form>
+    </section>
+
+    <div id="isi" hidden>
+      <div id="bannerDemo" class="banner demo no-print" hidden>
+        <b>Mode demo</b> – data diambil dari browser ini.
+        <button class="tombol sekunder kecil" id="btnContoh">Tambah 30 data contoh</button>
+        <button class="tombol sekunder kecil" id="btnHapusDemo">Hapus data demo</button>
+      </div>
+
+      <section class="card filter no-print">
+        <div class="f"><label for="fBulan">Periode</label><select id="fBulan"></select></div>
+        <div class="f"><label for="fLokasi">Lokasi kerja</label><select id="fLokasi"></select></div>
+        <div class="f"><label for="fMess">Mess area</label><select id="fMess"></select></div>
+      </section>
+      <p class="kaki" id="infoFilter" style="text-align:left;margin-top:10px"></p>
+
+      <div id="kosong" class="card" hidden><p class="kosong">Belum ada jawaban untuk filter ini.</p></div>
+
+      <div id="konten">
+        <div class="kpi" id="kpi"></div>
+
+        <section class="card resume">
+          <h2>Resume</h2>
+          <div id="resume"></div>
+        </section>
+
+        <div class="grid2">
+          <section class="card">
+            <h2>Rata-rata per Layanan</h2>
+            <p class="ket">Skala 1–5. Garis putus = batas kuat (4,00).</p>
+            <div class="chart-box"><canvas id="cLayanan" aria-label="Rata-rata skor per layanan"></canvas></div>
+          </section>
+          <section class="card">
+            <h2>Sebaran Skor per Layanan</h2>
+            <p class="ket">Persentase seluruh penilaian pada tiap skor.</p>
+            <div class="chart-box"><canvas id="cSebaran" aria-label="Sebaran skor per layanan"></canvas></div>
+          </section>
+        </div>
+
+        <section class="card">
+          <h2>Rata-rata per Butir Penilaian</h2>
+          <p class="ket">Warna batang = kategori SWOT: <span style="color:#2e7d4f;font-weight:600">hijau Strength</span> · <span style="color:#1d5fa8;font-weight:600">biru Opportunity</span> · <span style="color:#c27c0e;font-weight:600">oranye Weakness</span> · <span style="color:#b3261e;font-weight:600">merah Threat</span>. Garis putus = 4,00.</p>
+          <div class="chart-box tinggi"><canvas id="cButir" aria-label="Rata-rata skor per butir"></canvas></div>
+        </section>
+
+        <section class="card" id="kartuTren">
+          <h2>Tren Bulanan</h2>
+          <p class="ket">Rata-rata skor tiap layanan per bulan (mengikuti filter lokasi dan mess).</p>
+          <div class="chart-box"><canvas id="cTren" aria-label="Tren bulanan per layanan"></canvas></div>
+        </section>
+
+        <section class="card">
+          <h2>Analisis SWOT</h2>
+          <p class="ket" id="ketSwot"></p>
+          <div class="swot" id="swot"></div>
+        </section>
+
+        <section class="card">
+          <h2>Rekap per Butir</h2>
+          <div class="tabel-scroll"><table id="tButir"></table></div>
+        </section>
+
+        <section class="card">
+          <h2>Rekap per Lokasi Kerja</h2>
+          <div class="tabel-scroll"><table id="tLokasi"></table></div>
+        </section>
+
+        <section class="card">
+          <h2>Komentar Responden</h2>
+          <div class="filter no-print" style="margin-bottom:8px">
+            <div class="f"><label for="fKomentar">Layanan</label><select id="fKomentar"></select></div>
+          </div>
+          <div class="komentar" id="komentar"></div>
+        </section>
+
+        <section class="card no-print">
+          <h2>Data Jawaban</h2>
+          <p class="ket">Berisi nama responden – bagikan dengan hati-hati.</p>
+          <div class="tabel-scroll"><table id="tData"></table></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/chart.umd.min.js"></script>
+  <script>
+  (function () {
+    const C = window.SURVEI;
+    const $ = (s) => document.querySelector(s);
+    const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const koma = (x, d) => (x == null || isNaN(x)) ? '–' : x.toFixed(d == null ? 2 : d).replace('.', ',');
+    const pct = (x) => (x == null || isNaN(x)) ? '–' : Math.round(x * 100) + '%';
+    const rata = (v) => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+    const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const WARNA_LAYANAN = ['#12355b', '#2a8c82', '#d18a1f'];
+    const WARNA_SKOR = ['#b3261e', '#e58b74', '#c3c9d2', '#86bf98', '#2e7d4f'];
+    const WARNA_KAT = { S: '#2e7d4f', O: '#1d5fa8', W: '#c27c0e', T: '#b3261e' };
+    const NAMA_KAT = { S: 'Strength', O: 'Opportunity', W: 'Weakness', T: 'Threat' };
+    const semuaButir = [];
+    C.LAYANAN.forEach((l) => l.butir.forEach((b) => semuaButir.push(Object.assign({ layanan: l }, b))));
+
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.color = '#5d6878';
+    const grafik = {};
+    function gambar(id, cfg) { if (grafik[id]) grafik[id].destroy(); grafik[id] = new Chart(document.getElementById(id), cfg); }
+
+    $('#subjudul').textContent = C.PELANGGAN + ' · ' + C.LOKASI;
+    let DATA = [];
+    let kunci = '';
+    try { kunci = sessionStorage.getItem('kunci_dashboard') || ''; } catch (e) { kunci = ''; }
+
+    // ---------- Muat data ----------
+    async function muat() {
+      try {
+        DATA = (await DataSurvei.ambil(kunci)).map(normal);
+        $('#gerbang').hidden = true; $('#isi').hidden = false;
+        isiFilter(); render();
+      } catch (err) {
+        $('#isi').hidden = true; $('#gerbang').hidden = false;
+        if (kunci) { $('#galatKunci').textContent = err.message; $('#galatKunci').hidden = false; }
+      }
+    }
+    function normal(r) {
+      const o = Object.assign({}, r);
+      o._t = r.timestamp ? new Date(r.timestamp) : null;
+      o._bulan = o._t && !isNaN(o._t) ? o._t.getFullYear() + '-' + String(o._t.getMonth() + 1).padStart(2, '0') : '';
+      semuaButir.forEach((b) => { const v = Number(r[b.id]); o[b.id] = v >= 1 && v <= 5 ? v : null; });
+      ['nama', 'mess_area', 'lokasi_kerja'].forEach((k) => { o[k] = String(r[k] == null ? '' : r[k]).trim(); });
+      return o;
+    }
+    const labelBulan = (k) => { const p = k.split('-'); return BULAN[Number(p[1]) - 1] + ' ' + p[0]; };
+
+    function isiFilter() {
+      const pilih = (el, nilai, label) => {
+        const lama = el.value;
+        el.innerHTML = '<option value="">Semua</option>' + nilai.map((v) => '<option value="' + esc(v) + '">' + esc(label ? label(v) : v) + '</option>').join('');
+        if (nilai.indexOf(lama) >= 0) el.value = lama;
+      };
+      const unik = (k) => Array.from(new Set(DATA.map((r) => r[k]).filter(Boolean))).sort();
+      pilih($('#fBulan'), unik('_bulan').reverse(), labelBulan);
+      pilih($('#fLokasi'), unik('lokasi_kerja'));
+      pilih($('#fMess'), unik('mess_area'), (v) => v === '-' ? 'Non-mess / Out Camp' : v);
+      $('#fKomentar').innerHTML = '<option value="">Semua layanan</option>' + C.LAYANAN.map((l) => '<option value="' + l.id + '">' + esc(l.nama) + '</option>').join('');
+    }
+    function terfilter(abaikanBulan) {
+      const b = $('#fBulan').value, l = $('#fLokasi').value, m = $('#fMess').value;
+      return DATA.filter((r) => (abaikanBulan || !b || r._bulan === b) && (!l || r.lokasi_kerja === l) && (!m || r.mess_area === m));
+    }
+
+    // ---------- Statistik ----------
+    function statButir(rows, b) {
+      const v = rows.map((r) => r[b.id]).filter((x) => x != null);
+      const mean = rata(v);
+      const puas = v.length ? v.filter((x) => x >= 4).length / v.length : null;
+      const tdk = v.length ? v.filter((x) => x <= 2).length / v.length : null;
+      let kat = null;
+      if (v.length) {
+        if (tdk >= C.AMBANG_TIDAK_PUAS) kat = 'T';
+        else if (mean >= C.AMBANG_KUAT) kat = 'S';
+        else if (mean < C.AMBANG_LEMAH) kat = 'W';
+        else kat = 'O';
+      }
+      return { b: b, n: v.length, mean: mean, puas: puas, tdk: tdk, kat: kat, v: v };
+    }
+    function statLayanan(rows, l) {
+      const v = []; l.butir.forEach((b) => rows.forEach((r) => { if (r[b.id] != null) v.push(r[b.id]); }));
+      return { l: l, mean: rata(v), v: v, puas: v.length ? v.filter((x) => x >= 4).length / v.length : null,
+               tdk: v.length ? v.filter((x) => x <= 2).length / v.length : null };
+    }
+    function kategoriIndeks(i) {
+      return i >= 81 ? 'Sangat Puas' : i >= 66 ? 'Puas' : i >= 51 ? 'Cukup Puas' : i >= 35 ? 'Kurang Puas' : 'Tidak Puas';
+    }
+
+    // ---------- Render ----------
+    function render() {
+      const rows = terfilter(false);
+      $('#bannerDemo').hidden = !DataSurvei.modeDemo();
+      const tglAda = rows.map((r) => r._t).filter((d) => d && !isNaN(d)).sort((a, b) => a - b);
+      $('#infoFilter').textContent = rows.length + ' jawaban' + (tglAda.length ? ' · ' + tglAda[0].toLocaleDateString('id-ID') + ' s.d. ' + tglAda[tglAda.length - 1].toLocaleDateString('id-ID') : '') +
+        ' · diperbarui ' + new Date().toLocaleString('id-ID');
+      $('#kosong').hidden = rows.length > 0; $('#konten').hidden = rows.length === 0;
+      if (!rows.length) return;
+
+      const SB = semuaButir.map((b) => statButir(rows, b));
+      const SL = C.LAYANAN.map((l) => statLayanan(rows, l));
+      const semua = []; SL.forEach((s) => semua.push.apply(semua, s.v));
+      const meanAll = rata(semua), indeks = meanAll / 5 * 100;
+      const puasAll = semua.filter((x) => x >= 4).length / semua.length;
+
+      // KPI
+      $('#kpi').innerHTML =
+        k('Jumlah responden', rows.length, 'orang') +
+        k('Indeks Kepuasan', koma(indeks, 1) + '%', kategoriIndeks(indeks)) +
+        k('Penilaian puas (4–5)', pct(puasAll), 'dari ' + semua.length + ' penilaian') +
+        SL.map((s) => {
+          const nResp = rows.filter((r) => s.l.butir.some((b) => r[b.id] != null)).length;
+          return k(s.l.nama.replace('Pelayanan ', ''), koma(s.mean), pct(s.puas) + ' puas · ' + nResp + ' responden' + (s.l.khususMess ? ' (penghuni mess)' : ''));
+        }).join('');
+      function k(l, v, s) { return '<div class="k"><div class="l">' + esc(l) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>'; }
+
+      // Grafik layanan
+      gambar('cLayanan', {
+        type: 'bar',
+        data: { labels: SL.map((s) => s.l.nama.replace('Pelayanan ', '')),
+                datasets: [{ data: SL.map((s) => s.mean ? +s.mean.toFixed(2) : null), backgroundColor: WARNA_LAYANAN, borderRadius: 6, maxBarThickness: 70 }] },
+        options: { maintainAspectRatio: false, plugins: { legend: { display: false },
+                   tooltip: { callbacks: { label: (c) => 'Rata-rata ' + koma(c.raw) } } },
+                   scales: { y: { min: 1, max: 5, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } },
+        plugins: [garisAmbang()]
+      });
+
+      // Sebaran skor (100% bertumpuk)
+      gambar('cSebaran', {
+        type: 'bar',
+        data: { labels: SL.map((s) => s.l.nama.replace('Pelayanan ', '')),
+                datasets: [1, 2, 3, 4, 5].map((sk) => ({ label: sk + ' – ' + C.SKALA[sk - 1], backgroundColor: WARNA_SKOR[sk - 1],
+                  data: SL.map((s) => s.v.length ? +(100 * s.v.filter((x) => x === sk).length / s.v.length).toFixed(1) : 0) })) },
+        options: { indexAxis: 'y', maintainAspectRatio: false,
+                   plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } }, tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + koma(c.raw, 1) + '%' } } },
+                   scales: { x: { stacked: true, max: 100, ticks: { callback: (v) => v + '%' } }, y: { stacked: true, grid: { display: false } } } }
+      });
+
+      // Grafik per butir
+      gambar('cButir', {
+        type: 'bar',
+        data: { labels: SB.map((s) => s.b.nama + ' (' + s.b.layanan.nama.replace('Pelayanan Jasa ', '').replace('Jasa ', '') + ')'),
+                datasets: [{ data: SB.map((s) => s.mean ? +s.mean.toFixed(2) : null), backgroundColor: SB.map((s) => WARNA_KAT[s.kat] || '#999'), borderRadius: 4, maxBarThickness: 22 }] },
+        options: { indexAxis: 'y', maintainAspectRatio: false,
+                   plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => { const s = SB[c.dataIndex]; return 'Rata-rata ' + koma(s.mean) + ' · ' + NAMA_KAT[s.kat] + ' · ' + pct(s.tdk) + ' tidak puas'; } } } },
+                   scales: { x: { min: 1, max: 5, ticks: { stepSize: 1 } }, y: { grid: { display: false } } } },
+        plugins: [garisAmbang('x')]
+      });
+
+      // Tren bulanan
+      const rowsTren = terfilter(true);
+      const bulanList = Array.from(new Set(rowsTren.map((r) => r._bulan).filter(Boolean))).sort();
+      $('#kartuTren').hidden = bulanList.length < 2;
+      if (bulanList.length >= 2) {
+        gambar('cTren', {
+          type: 'line',
+          data: { labels: bulanList.map(labelBulan),
+                  datasets: C.LAYANAN.map((l, i) => ({ label: l.nama.replace('Pelayanan ', ''), borderColor: WARNA_LAYANAN[i], backgroundColor: WARNA_LAYANAN[i], tension: .25, spanGaps: true,
+                    data: bulanList.map((bl) => { const s = statLayanan(rowsTren.filter((r) => r._bulan === bl), l); return s.mean ? +s.mean.toFixed(2) : null; }) })) },
+          options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { min: 1, max: 5, ticks: { stepSize: 1 } } } }
+        });
+      }
+
+      // SWOT
+      $('#ketSwot').textContent = 'Strength: rata-rata ≥ ' + koma(C.AMBANG_KUAT) + ' · Opportunity: ' + koma(C.AMBANG_LEMAH) + '–' + koma(C.AMBANG_KUAT - 0.01) +
+        ' · Weakness: < ' + koma(C.AMBANG_LEMAH) + ' · Threat: ≥ ' + pct(C.AMBANG_TIDAK_PUAS) + ' responden memberi nilai 1–2.';
+      const kuadran = { S: [], W: [], O: [], T: [] };
+      SB.forEach((s) => { if (s.kat) kuadran[s.kat].push(s); });
+      const komen = (l) => rows.map((r) => r[l.komentar]).filter((x) => x && String(x).trim().length > 2);
+      const htmlQ = (kode, judul, list, tambahan) => '<div class="q ' + kode + '"><h3>' + judul + '</h3>' +
+        (list.length || tambahan.length ? '<ul>' + list.map((s) => '<li><b>' + esc(s.b.nama) + '</b> (' + esc(s.b.layanan.nama.replace('Pelayanan ', '')) + ') – ' + koma(s.mean) + ', ' + pct(s.puas) + ' puas' + (s.tdk ? ', ' + pct(s.tdk) + ' tidak puas' : '') + '</li>').join('') +
+          tambahan.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '<p class="kosong">Tidak ada butir.</p>') + '</div>';
+      kuadran.S.sort((a, b) => b.mean - a.mean); kuadran.W.sort((a, b) => a.mean - b.mean);
+      kuadran.O.sort((a, b) => a.mean - b.mean); kuadran.T.sort((a, b) => b.tdk - a.tdk);
+      const tambahO = C.LAYANAN.map((l) => ({ l: l, k: komen(l).length })).filter((x) => x.k).map((x) => x.k + ' komentar/saran untuk ' + x.l.nama.replace('Pelayanan ', '') + ' (lihat bagian Komentar)');
+      $('#swot').innerHTML = htmlQ('S', 'Strengths – Kekuatan', kuadran.S, []) + htmlQ('W', 'Weaknesses – Kelemahan', kuadran.W, []) +
+                             htmlQ('O', 'Opportunities – Peluang perbaikan', kuadran.O, tambahO) + htmlQ('T', 'Threats – Ancaman', kuadran.T, []);
+
+      // Tabel butir
+      $('#tButir').innerHTML = '<thead><tr><th>Layanan</th><th>Butir</th><th class="num">n</th><th class="num">Rata-rata</th><th class="num">% Puas (4–5)</th><th class="num">% Tidak puas (1–2)</th><th>Kategori</th></tr></thead><tbody>' +
+        SB.map((s) => '<tr><td>' + esc(s.b.layanan.nama.replace('Pelayanan ', '')) + '</td><td>' + esc(s.b.nama) + '</td><td class="num">' + s.n + '</td><td class="num">' + koma(s.mean) + '</td><td class="num">' + pct(s.puas) + '</td><td class="num">' + pct(s.tdk) + '</td><td>' + (s.kat ? '<span class="badge b-' + s.kat + '">' + NAMA_KAT[s.kat] + '</span>' : '–') + '</td></tr>').join('') + '</tbody>';
+
+      // Tabel lokasi
+      const lokasi = Array.from(new Set(rows.map((r) => r.lokasi_kerja || '(kosong)'))).sort();
+      $('#tLokasi').innerHTML = '<thead><tr><th>Lokasi kerja</th><th class="num">Responden</th>' + C.LAYANAN.map((l) => '<th class="num">' + esc(l.nama.replace('Pelayanan ', '')) + '</th>').join('') + '<th class="num">Indeks</th></tr></thead><tbody>' +
+        lokasi.map((lk) => {
+          const rr = rows.filter((r) => (r.lokasi_kerja || '(kosong)') === lk);
+          const sl = C.LAYANAN.map((l) => statLayanan(rr, l)); const all = []; sl.forEach((s) => all.push.apply(all, s.v));
+          return '<tr><td>' + esc(lk) + '</td><td class="num">' + rr.length + '</td>' + sl.map((s) => '<td class="num">' + koma(s.mean) + '</td>').join('') + '<td class="num">' + koma(rata(all) / 5 * 100, 1) + '%</td></tr>';
+        }).join('') + '</tbody>';
+
+      // Resume
+      const slUrut = SL.filter((s) => s.mean != null).slice().sort((a, b) => b.mean - a.mean);
+      const urut = SB.filter((s) => s.mean != null).slice().sort((a, b) => b.mean - a.mean);
+      const p = [];
+      p.push('Survei diikuti <b>' + rows.length + ' responden</b>' + (tglAda.length ? ' (' + tglAda[0].toLocaleDateString('id-ID') + ' s.d. ' + tglAda[tglAda.length - 1].toLocaleDateString('id-ID') + ')' : '') +
+             '. Indeks Kepuasan keseluruhan <b>' + koma(indeks, 1) + '%</b> (kategori <b>' + kategoriIndeks(indeks) + '</b>), dengan ' + pct(puasAll) + ' penilaian berada pada skor Memuaskan–Sangat Memuaskan.');
+      p.push('Layanan dengan nilai tertinggi adalah <b>' + esc(slUrut[0].l.nama) + '</b> (' + koma(slUrut[0].mean) + '), sedangkan terendah <b>' + esc(slUrut[slUrut.length - 1].l.nama) + '</b> (' + koma(slUrut[slUrut.length - 1].mean) + ').');
+      p.push('Butir terbaik: <b>' + esc(urut[0].b.nama) + '</b> (' + koma(urut[0].mean) + '). Butir terendah: <b>' + esc(urut[urut.length - 1].b.nama) + '</b> (' + koma(urut[urut.length - 1].mean) + ').');
+      if (kuadran.T.length) p.push('<span style="color:var(--bad)"><b>Perlu perhatian segera:</b> ' + kuadran.T.map((s) => esc(s.b.nama) + ' (' + pct(s.tdk) + ' tidak puas)').join(', ') + '.</span>');
+      else if (kuadran.W.length) p.push('<b>Prioritas perbaikan:</b> ' + kuadran.W.map((s) => esc(s.b.nama) + ' (' + koma(s.mean) + ')').join(', ') + '.');
+      else p.push('Tidak ada butir dalam kategori Weakness atau Threat. Fokus berikutnya: ' + (kuadran.O.length ? kuadran.O.slice(0, 3).map((s) => esc(s.b.nama)).join(', ') : 'mempertahankan standar layanan') + '.');
+      $('#resume').innerHTML = p.map((x) => '<p>' + x + '</p>').join('');
+
+      renderKomentar(rows);
+      renderData(rows);
+    }
+
+    function garisAmbang(sumbu) {
+      return { id: 'ambang', afterDatasetsDraw(chart) {
+        const sc = chart.scales[sumbu === 'x' ? 'x' : 'y']; const ctx = chart.ctx; const a = chart.chartArea; const pos = sc.getPixelForValue(C.AMBANG_KUAT);
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#5d6878'; ctx.lineWidth = 1; ctx.beginPath();
+        if (sumbu === 'x') { ctx.moveTo(pos, a.top); ctx.lineTo(pos, a.bottom); } else { ctx.moveTo(a.left, pos); ctx.lineTo(a.right, pos); }
+        ctx.stroke(); ctx.restore(); } };
+    }
+
+    function renderKomentar(rows) {
+      const f = $('#fKomentar').value;
+      const list = [];
+      rows.slice().sort((a, b) => (b._t || 0) - (a._t || 0)).forEach((r) => C.LAYANAN.forEach((l) => {
+        const t = r[l.komentar];
+        if ((!f || f === l.id) && t && String(t).trim().length > 1) list.push({ r: r, l: l, t: t });
+      }));
+      $('#komentar').innerHTML = list.length ? list.map((x) => '<div class="km"><div class="meta">' + esc(x.l.nama.replace('Pelayanan ', '')) + ' · ' + esc(x.r.lokasi_kerja) +
+        (x.r._t && !isNaN(x.r._t) ? ' · ' + x.r._t.toLocaleDateString('id-ID') : '') + '</div>' + esc(x.t) + '</div>').join('') : '<p class="kosong">Belum ada komentar.</p>';
+    }
+
+    function kolomData() {
+      const kol = [['timestamp', 'Waktu'], ['nama', 'Nama'], ['mess_area', 'Mess Area'], ['lokasi_kerja', 'Lokasi Kerja']];
+      C.LAYANAN.forEach((l) => { l.butir.forEach((b) => kol.push([b.id, b.nama])); kol.push([l.komentar, 'Komentar ' + l.nama.replace('Pelayanan ', '')]); });
+      return kol;
+    }
+    function renderData(rows) {
+      const kol = kolomData();
+      $('#tData').innerHTML = '<thead><tr>' + kol.map((c) => '<th>' + esc(c[1]) + '</th>').join('') + '</tr></thead><tbody>' +
+        rows.slice().sort((a, b) => (b._t || 0) - (a._t || 0)).map((r) => '<tr>' + kol.map((c) => '<td>' + esc(c[0] === 'timestamp' && r._t && !isNaN(r._t) ? r._t.toLocaleString('id-ID') : r[c[0]]) + '</td>').join('') + '</tr>').join('') + '</tbody>';
+    }
+
+    function eksporCsv() {
+      const rows = terfilter(false), kol = kolomData();
+      const sel = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const isi = [kol.map((c) => sel(c[1])).join(';')].concat(rows.map((r) => kol.map((c) => sel(c[0] === 'timestamp' && r._t && !isNaN(r._t) ? r._t.toLocaleString('id-ID') : r[c[0]])).join(';'))).join('\r\n');
+      const blob = new Blob(['\ufeff' + isi], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'survei-kepuasan-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    // ---------- Event ----------
+    ['#fBulan', '#fLokasi', '#fMess'].forEach((s) => $(s).addEventListener('change', render));
+    $('#fKomentar').addEventListener('change', () => renderKomentar(terfilter(false)));
+    $('#btnMuat').addEventListener('click', muat);
+    $('#btnCsv').addEventListener('click', eksporCsv);
+    $('#btnContoh').addEventListener('click', () => { DataSurvei.isiContohDemo(30); muat(); });
+    $('#btnHapusDemo').addEventListener('click', () => { DataSurvei.hapusDemo(); muat(); });
+    $('#formKunci').addEventListener('submit', (e) => {
+      e.preventDefault(); kunci = $('#inpKunci').value.trim();
+      try { sessionStorage.setItem('kunci_dashboard', kunci); } catch (err) { /* abaikan */ }
+      muat();
+    });
+    if (DataSurvei.modeDemo() || kunci) muat(); else { $('#gerbang').hidden = false; }
+  })();
+  </script>
+</body>
+</html>

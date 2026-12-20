@@ -81,11 +81,16 @@
     Chart.defaults.color = '#5d6878';
     $('#subjudul').textContent = C.PELANGGAN + ' · ' + C.LOKASI + ' · Catering, Laundry & Housekeeping';
 
-    const TAB = [['ringkasan', 'Ringkasan'], ['resume', 'Resume'], ['catering', 'Catering'], ['lh', 'Laundry & Housekeeping'], ['swot', 'SWOT'],
-                 ['bcg', 'BCG Matrix'], ['bsc', 'Balanced Scorecard'], ['integrasi', 'Integrasi Strategi'], ['data', 'Data']];
+    const TAB = [['ringkasan', 'Ringkasan', '🏠'], ['visual', 'Visualisasi', '📊'], ['resume', 'Resume', '📝'], ['catering', 'Catering', '🍽️'], ['lh', 'Laundry & Housekeeping', '🧺'], ['swot', 'SWOT', '🧭'],
+                 ['bcg', 'BCG Matrix', '🫧'], ['bsc', 'Balanced Scorecard', '🎯'], ['integrasi', 'Integrasi Strategi', '🔗'], ['data', 'Data', '🗂️']];
     let tabAktif = 'ringkasan', DATA = [], H = null, kunci = '';
     try { kunci = sessionStorage.getItem('kunci_dashboard') || ''; } catch (e) { kunci = ''; }
-    $('#tabBar').innerHTML = TAB.map((t) => '<button type="button" role="tab" data-tab="' + t[0] + '">' + esc(t[1]) + '</button>').join('');
+    $('#tabBar').innerHTML = TAB.map((t) => '<button type="button" role="tab" data-tab="' + t[0] + '"><span class="ik" aria-hidden="true">' + t[2] + '</span>' + esc(t[1]) + '</button>').join('');
+    // menu gelembung melayang (cepat pindah halaman, terutama di HP)
+    const mg = document.createElement('div'); mg.className = 'menu-gelembung no-print'; mg.id = 'menuGelembung';
+    mg.innerHTML = '<div class="mg-daftar" id="mgDaftar" hidden>' + TAB.map((t, i) => '<button type="button" data-tab="' + t[0] + '" style="--i:' + i + '"><span class="mg-label">' + esc(t[1]) + '</span><span class="mg-ik">' + t[2] + '</span></button>').join('') + '</div>' +
+      '<button type="button" class="mg-utama" id="mgUtama" aria-expanded="false" aria-label="Menu halaman dashboard">☰</button>';
+    document.body.appendChild(mg);
     $('#panel').innerHTML = TAB.map((t) => '<section class="panel" data-panel="' + t[0] + '"><h2 class="judul-panel">' + esc(t[1]) + '</h2><div class="isi-panel"></div></section>').join('');
 
     // ---------- grafik ----------
@@ -144,7 +149,7 @@
     }
     function tampilTab(t) {
       tabAktif = t;
-      document.querySelectorAll('#tabBar button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === t));
+      document.querySelectorAll('#tabBar button, #mgDaftar button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === t));
       document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('aktif', p.dataset.panel === t));
       RENDER[t]();
     }
@@ -182,6 +187,138 @@
       barH('gUnit', u.map((x) => x.nama), u.map((x) => +x.mean.toFixed(2)), u.map((x) => W_GRUP[x.grup]));
     };
 
+
+
+    // ---------- VISUALISASI (tren, heatmap, waterfall, bubble, dll.) ----------
+    const idx = (m) => m == null ? null : (m - 1) / 4 * 100;
+    function warnaSkor(v) {
+      if (v == null) return { bg: '#eef1f5', fg: '#9aa3b1' };
+      const t = Math.max(0, Math.min(1, (v - 2.5) / 2)); // 2,5 → merah ; 4,5 → hijau
+      const c = t < 0.5 ? [179 + (240 - 179) * t * 2, 38 + (200 - 38) * t * 2, 30 + (110 - 30) * t * 2] : [240 - (240 - 46) * (t - 0.5) * 2, 200 - (200 - 125) * (t - 0.5) * 2, 110 - (110 - 79) * (t - 0.5) * 2];
+      return { bg: 'rgb(' + c.map(Math.round).join(',') + ')', fg: (t > 0.25 && t < 0.8) ? '#1c2330' : '#fff' };
+    }
+    function rataButir(rows, ids) { const v = []; rows.forEach((r) => ids.forEach((id) => { if (r[id] != null) v.push(r[id]); })); return { m: A.rata(v), n: v.length }; }
+    function heatmap(judulBaris, baris, kolomH, nilai) {
+      return '<div class="tabel-scroll"><table class="heatmap"><thead><tr><th>' + esc(judulBaris) + '</th>' + kolomH.map((k) => '<th class="num">' + esc(k) + '</th>').join('') + '</tr></thead><tbody>' +
+        baris.map((b, i) => '<tr><th>' + esc(b) + '</th>' + kolomH.map((k, j) => { const x = nilai(i, j); const w = warnaSkor(x.m);
+          return '<td class="num" style="background:' + w.bg + ';color:' + w.fg + '" title="' + esc(b + ' · ' + k + ': ' + (x.m == null ? 'tidak ada data' : koma(x.m) + ' (n=' + x.n + ')')) + '">' + (x.m == null ? '–' : koma(x.m)) + '</td>'; }).join('') + '</tr>').join('') +
+        '</tbody></table></div><div class="legenda-heat"><span>2,5</span><i></i><span>4,5</span> <span class="meta">skor rata-rata 1–5 · arahkan kursor ke sel untuk jumlah data</span></div>';
+    }
+    RENDER.visual = function () {
+      const semua = terfilter(true); // tren mengabaikan filter bulan
+      const bulan = Array.from(new Set(semua.map((r) => r._bulan).filter(Boolean))).sort();
+      const unitAda = C.UNIT.filter((u) => H.units.some((x) => x.nama === u.nama && x.mean != null));
+      const idsUnit = (u) => u.butir.map((b) => b.id);
+      const idsGrup = (g) => [].concat.apply([], C.UNIT.filter((u) => u.grup === g).map(idsUnit));
+      const it = H.items.filter((i) => i.mean != null);
+
+      isi('visual').innerHTML =
+        '<p class="meta">Semua grafik mengikuti filter mess dan sumber. Grafik tren menampilkan seluruh bulan supaya perubahan terlihat; filter periode berlaku untuk grafik lainnya.</p>' +
+        '<div class="grid2">' +
+        '<section class="card"><h2>📈 Tren Indeks Kepuasan per Bulan</h2><div class="chart-box"><canvas id="vTren"></canvas></div><p class="meta">Garis putus-putus = target indeks ' + C.TARGET.indeks + '%. Batang abu-abu = jumlah responden.</p></section>' +
+        '<section class="card"><h2>📉 Tren Skor per Aspek</h2><div class="chart-box"><canvas id="vTrenUnit"></canvas></div><p class="meta">Klik nama aspek di legenda untuk menyembunyikan/menampilkan garis.</p></section>' +
+        '</div>' +
+        '<section class="card"><h2>🌡️ Heatmap Mess × Aspek Layanan</h2>' + '<div id="vHeatMess"></div></section>' +
+        '<section class="card"><h2>🗓️ Heatmap Butir × Bulan</h2><div id="vHeatBulan"></div></section>' +
+        '<div class="grid2">' +
+        '<section class="card"><h2>🪜 Waterfall Indeks Catering</h2><div class="chart-box"><canvas id="vWfCat"></canvas></div><p class="meta">Mulai dari target ' + C.TARGET.indeks + '%; tiap batang = sumbangan aspek (naik hijau / turun merah) hingga indeks rata-rata aspek.</p></section>' +
+        '<section class="card"><h2>🪜 Waterfall Indeks Laundry &amp; Housekeeping</h2><div class="chart-box"><canvas id="vWfLH"></canvas></div><p class="meta">Cara baca sama: batang merah adalah aspek yang menurunkan indeks di bawah target.</p></section>' +
+        '</div>' +
+        '<div class="grid2">' +
+        '<section class="card"><h2>🫧 Bubble Butir: Skor vs % Tidak Puas</h2><div class="chart-box tinggi"><canvas id="vBubButir"></canvas></div><p class="meta">Warna = kategori SWOT, besar gelembung = jumlah penilaian. Kanan-bawah = aman; kiri-atas = paling mendesak.</p></section>' +
+        '<section class="card"><h2>🫧 Bubble Mess: Catering vs Laundry/HK</h2><div class="chart-box tinggi"><canvas id="vBubMess"></canvas></div><p class="meta">Tiap gelembung = satu mess; besar = jumlah responden. Garis putus-putus = skor target ' + koma(C.AMBANG_KUAT) + '.</p></section>' +
+        '</div>' +
+        '<div class="grid2">' +
+        '<section class="card"><h2>📊 Sebaran Jawaban per Butir (Likert)</h2><div class="chart-box sangat-tinggi"><canvas id="vLikert"></canvas></div><p class="meta">Merah = tidak puas, abu = cukup, hijau = puas.</p></section>' +
+        '<section class="card"><h2>🕸️ Radar Skor Aspek</h2><div class="chart-box tinggi"><canvas id="vRadar"></canvas></div><p class="meta">Semakin ke luar semakin baik; garis putus-putus = target ' + koma(C.AMBANG_KUAT) + '.</p></section>' +
+        '</div>' +
+        '<div class="grid2">' +
+        '<section class="card"><h2>🍩 Tren 6 Bulan (persepsi)</h2><div class="chart-box"><canvas id="vDonut"></canvas></div></section>' +
+        '<section class="card"><h2>⚠️ Insiden yang Dialami</h2><div class="chart-box"><canvas id="vInsiden"></canvas></div><p class="meta">Garis putus-putus = ambang ' + pct(C.AMBANG_INSIDEN) + '.</p></section>' +
+        '</div>';
+
+      // 1. tren indeks
+      const perBulan = bulan.map((b) => semua.filter((r) => r._bulan === b));
+      const indeksGrup = (rows, g) => { const x = rataButir(rows, idsGrup(g)); return x.m == null ? null : +idx(x.m).toFixed(1); };
+      gambar('vTren', { data: { labels: bulan.map(labelBulan), datasets: [
+        { type: 'line', label: 'Indeks Catering (%)', data: perBulan.map((r) => indeksGrup(r, 'catering')), borderColor: W_GRUP.catering, backgroundColor: W_GRUP.catering, tension: .3, spanGaps: true, yAxisID: 'y' },
+        { type: 'line', label: 'Indeks Laundry/HK (%)', data: perBulan.map((r) => indeksGrup(r, 'lh')), borderColor: W_GRUP.lh, backgroundColor: W_GRUP.lh, tension: .3, spanGaps: true, yAxisID: 'y' },
+        { type: 'bar', label: 'Responden', data: perBulan.map((r) => r.length), backgroundColor: 'rgba(93,104,120,.18)', yAxisID: 'y2', maxBarThickness: 40 }] },
+        options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+          scales: { y: { min: 0, max: 100, title: { display: true, text: 'Indeks (%)' } }, y2: { position: 'right', beginAtZero: true, grid: { display: false }, title: { display: true, text: 'Responden' } } } },
+        plugins: [garis('y', C.TARGET.indeks)] });
+
+      // 2. tren per unit
+      const pal = ['#12355b', '#d6402b', '#2e7d4f', '#c27c0e', '#6a4c93', '#2a8c82', '#1d5fa8'];
+      gambar('vTrenUnit', { type: 'line', data: { labels: bulan.map(labelBulan), datasets: unitAda.map((u, i) => ({ label: u.nama, data: perBulan.map((r) => { const x = rataButir(r, idsUnit(u)); return x.m == null ? null : +x.m.toFixed(2); }), borderColor: pal[i % pal.length], backgroundColor: pal[i % pal.length], tension: .3, spanGaps: true, borderDash: u.grup === 'lh' ? [6, 3] : [] })) },
+        options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } }, scales: { y: { min: 1, max: 5 } } }, plugins: [garis('y', C.AMBANG_KUAT)] });
+
+      // 3. heatmap mess × aspek
+      const rows = H.rows;
+      const messList = C.MESS.filter((m) => rows.some((r) => r.mess === m)).concat(rows.some((r) => r.mess === 'Non-mess') ? ['Non-mess'] : []);
+      const messRows = messList.map((m) => rows.filter((r) => r.mess === m));
+      $('#vHeatMess').innerHTML = messList.length ? heatmap('Tempat tinggal', messList.map((m) => (m === 'Non-mess' ? 'Non-mess' : 'Mess ' + m) + ' (' + rows.filter((r) => r.mess === m).length + ')'), unitAda.map((u) => u.nama), (i, j) => rataButir(messRows[i], idsUnit(unitAda[j]))) : '<p class="kosong">Belum ada data mess.</p>';
+
+      // 4. heatmap butir × bulan
+      const bulanF = Array.from(new Set(rows.map((r) => r._bulan).filter(Boolean))).sort();
+      const blnRows = bulanF.map((b) => rows.filter((r) => r._bulan === b));
+      $('#vHeatBulan').innerHTML = bulanF.length ? heatmap('Butir penilaian', it.map((i) => i.unit + ' – ' + A.singkat(i.nama)), bulanF.map(labelBulan), (i, j) => rataButir(blnRows[j], [it[i].id])) : '<p class="kosong">Belum ada data.</p>';
+
+      // 5. waterfall
+      function waterfall(id, g) {
+        const us = H.units.filter((u) => u.grup === g && u.mean != null);
+        if (!us.length) { const el = document.getElementById(id); if (el) el.parentNode.innerHTML = '<p class="kosong">Belum ada data.</p>'; return; }
+        const T = C.TARGET.indeks, lab = ['Target'], dat = [[0, T]], warna = ['#5d6878'];
+        let cur = T;
+        us.forEach((u) => { const d = (idx(u.mean) - T) / us.length; lab.push(u.nama); dat.push([+cur.toFixed(2), +(cur + d).toFixed(2)]); warna.push(d >= 0 ? '#2e7d4f' : '#b3261e'); cur += d; });
+        lab.push('Hasil'); dat.push([0, +cur.toFixed(2)]); warna.push(cur >= T ? W_GRUP[g] : '#b3261e');
+        gambar(id, { type: 'bar', data: { labels: lab, datasets: [{ data: dat, backgroundColor: warna, borderRadius: 3, maxBarThickness: 46 }] },
+          options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (x) => { const v = x.raw, i = x.dataIndex; return (i === 0 || i === lab.length - 1) ? 'Indeks ' + koma(v[1], 1) + '%' : 'Sumbangan ' + (v[1] - v[0] >= 0 ? '+' : '') + koma(v[1] - v[0], 1) + ' poin (indeks aspek ' + koma(idx(us[i - 1].mean), 1) + '%)'; } } } },
+            scales: { y: { min: Math.max(0, Math.floor(Math.min.apply(null, dat.slice(1, -1).map((d) => Math.min(d[0], d[1])).concat([T, cur])) / 10) * 10 - 10), max: 100, title: { display: true, text: 'Indeks (%)' } }, x: { ticks: { autoSkip: false, maxRotation: 30 } } } } });
+      }
+      waterfall('vWfCat', 'catering'); waterfall('vWfLH', 'lh');
+
+      // 6. bubble butir
+      const maxN = Math.max.apply(null, it.map((i) => i.n).concat([1]));
+      gambar('vBubButir', { type: 'bubble', data: { datasets: ['S', 'O', 'W', 'T'].map((k) => ({ label: N_KAT[k], backgroundColor: W_KAT[k] + 'aa', borderColor: W_KAT[k],
+        data: it.filter((i) => i.kat === k).map((i) => ({ x: +i.mean.toFixed(2), y: +(i.tdk * 100).toFixed(1), r: 5 + 13 * Math.sqrt(i.n / maxN), nama: i.nama, unit: i.unit, n: i.n })) })) },
+        options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (x) => x.raw.unit + ' – ' + x.raw.nama + ': skor ' + koma(x.raw.x) + ', ' + koma(x.raw.y, 0) + '% tidak puas (n=' + x.raw.n + ')' } } },
+          scales: { x: { min: 1, max: 5, title: { display: true, text: 'Skor rata-rata' } }, y: { beginAtZero: true, suggestedMax: 40, title: { display: true, text: '% tidak puas (skor 1–2)' } } } },
+        plugins: [garis('x', C.AMBANG_KUAT), garis('y', C.AMBANG_TIDAK_PUAS * 100)] });
+
+      // 7. bubble mess
+      const bm = C.MESS.map((m) => { const rr = rows.filter((r) => r.mess === m); return { m: m, n: rr.length, c: rataButir(rr, idsGrup('catering')).m, l: rataButir(rr, idsGrup('lh')).m }; }).filter((x) => x.n && x.c != null && x.l != null);
+      const maxM = Math.max.apply(null, bm.map((x) => x.n).concat([1]));
+      const bawah = (v) => Math.max(1, Math.floor((Math.min.apply(null, v) - 0.3) * 2) / 2);
+      if (bm.length) gambar('vBubMess', { type: 'bubble', data: { datasets: bm.map((x, i) => ({ label: x.m, backgroundColor: pal[i % pal.length] + 'aa', borderColor: pal[i % pal.length], data: [{ x: +x.c.toFixed(2), y: +x.l.toFixed(2), r: 8 + 16 * Math.sqrt(x.n / maxM), n: x.n }] })) },
+        options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } }, tooltip: { callbacks: { label: (x) => 'Mess ' + x.dataset.label + ': catering ' + koma(x.raw.x) + ', laundry/HK ' + koma(x.raw.y) + ' (n=' + x.raw.n + ')' } } },
+          scales: { x: { min: bawah(bm.map((x) => x.c)), max: 5, title: { display: true, text: 'Skor catering' } }, y: { min: bawah(bm.map((x) => x.l)), max: 5, title: { display: true, text: 'Skor laundry & housekeeping' } } } },
+        plugins: [garis('x', C.AMBANG_KUAT), garis('y', C.AMBANG_KUAT)] });
+      else $('#vBubMess').parentNode.innerHTML = '<p class="kosong">Perlu data mess yang menilai catering dan laundry/HK.</p>';
+
+      // 8. likert
+      const dist = it.map((i) => { const h = [0, 0, 0, 0, 0]; rows.forEach((r) => { if (r[i.id] != null) h[r[i.id] - 1]++; }); return h.map((x) => i.n ? x / i.n * 100 : 0); });
+      gambar('vLikert', { type: 'bar', data: { labels: it.map((i) => A.singkat(i.nama)), datasets: C.SKALA.map((s, k) => ({ label: (k + 1) + ' ' + s, data: dist.map((d) => +d[k].toFixed(1)), backgroundColor: W_SKOR[k] })) },
+        options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } }, tooltip: { callbacks: { label: (x) => x.dataset.label + ': ' + koma(x.raw, 0) + '%' } } },
+          scales: { x: { stacked: true, max: 100, ticks: { callback: (v) => v + '%' } }, y: { stacked: true, grid: { display: false }, ticks: { font: { size: 11 } } } } } });
+
+      // 9. radar
+      gambar('vRadar', { type: 'radar', data: { labels: unitAda.map((u) => u.nama), datasets: [
+        { label: 'Skor', data: unitAda.map((u) => +H.units.filter((x) => x.nama === u.nama)[0].mean.toFixed(2)), borderColor: W_GRUP.catering, backgroundColor: 'rgba(18,53,91,.18)', pointBackgroundColor: unitAda.map((u) => W_GRUP[u.grup]) },
+        { label: 'Target', data: unitAda.map(() => C.AMBANG_KUAT), borderColor: '#d6402b', borderDash: [5, 4], pointRadius: 0, fill: false }] },
+        options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { r: { min: 1, max: 5, ticks: { stepSize: 1, backdropColor: 'transparent' } } } } });
+
+      // 10. donut tren & insiden
+      const c = H.catering;
+      if (c.nTren) gambar('vDonut', { type: 'doughnut', data: { labels: C.TREN, datasets: [{ data: C.TREN.map((t) => c.tren[t] || 0), backgroundColor: ['#2e7d4f', '#c3c9d2', '#b3261e', '#8fa3bf'] }] },
+        options: { maintainAspectRatio: false, cutout: '58%', plugins: { legend: { position: 'right', labels: { boxWidth: 12 } }, tooltip: { callbacks: { label: (x) => x.label + ': ' + x.raw + ' (' + pct(x.raw / c.nTren) + ')' } } } } });
+      else $('#vDonut').parentNode.innerHTML = '<p class="kosong">Belum ada data tren.</p>';
+      const insL = C.INSIDEN.filter((t) => t !== 'Tidak pernah');
+      if (c.nIns) gambar('vInsiden', { type: 'bar', data: { labels: insL.map((t) => A.singkat(t)), datasets: [{ data: insL.map((t) => +((c.insiden[t] || 0) / c.nIns * 100).toFixed(1)), backgroundColor: insL.map((t) => (c.insiden[t] || 0) / c.nIns >= C.AMBANG_INSIDEN ? '#b3261e' : '#1d5fa8'), borderRadius: 4, maxBarThickness: 26 }] },
+        options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (x) => koma(x.raw, 0) + '% responden (' + (c.insiden[insL[x.dataIndex]] || 0) + ')' } } },
+          scales: { x: { beginAtZero: true, suggestedMax: 20, ticks: { callback: (v) => v + '%' } }, y: { grid: { display: false } } } }, plugins: [garis('x', C.AMBANG_INSIDEN * 100)] });
+      else $('#vInsiden').parentNode.innerHTML = '<p class="kosong">Belum ada data insiden.</p>';
+    };
 
     // ---------- RESUME (laporan naratif lengkap) ----------
     const KATA_UMUM = ('yang dan di ke dari untuk dengan ini itu ada tidak agar bisa sudah belum saja juga atau pada karena jadi kalau kami saya kita ' +
@@ -454,6 +591,10 @@
 
     // ---------- Event ----------
     $('#tabBar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) tampilTab(b.dataset.tab); });
+    const bukaMg = (buka) => { $('#mgDaftar').hidden = !buka; $('#mgUtama').setAttribute('aria-expanded', buka); $('#mgUtama').textContent = buka ? '✕' : '☰'; $('#menuGelembung').classList.toggle('buka', buka); };
+    $('#mgUtama').addEventListener('click', () => bukaMg($('#mgDaftar').hidden));
+    $('#mgDaftar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; bukaMg(false); if (!$('#panel').hidden) { tampilTab(b.dataset.tab); $('#tabBar').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') bukaMg(false); });
     ['#fBulan', '#fMess', '#fSumber'].forEach((s) => $(s).addEventListener('change', hitungUlang));
     $('#btnMuat').addEventListener('click', muat);
     $('#btnCsv').addEventListener('click', eksporCsv);

@@ -51,3 +51,8 @@ apps-script/Code.gs                     ← backend; tempel di Apps Script milik
 Butir penilaian laundry (8 SLA + 5 petugas) dan housekeeping (9 SLA + 5 petugas) mengikuti poin **Form Inspeksi SLA Laundry Mess & Housekeeping** PT BUMA (kode SLA tampil di dashboard).
 Hasil inspeksi bulanan diisi di `config.js` → `SLA_INSPEKSI` dan `BSC_MANUAL` (Kepatuhan SLA), lalu dibandingkan dengan persepsi penghuni di *Rekap & Visualisasi → Data HKL*.
 Jika butir diubah, jalankan `siapkanSheet` di Apps Script: kolom disusun ulang berdasarkan id sehingga data lama tidak bergeser.
+
+## Aplikasi HP (PWA)
+
+Formulir (`index.html`) dan dashboard (`dashboard.html`) bisa dipasang di layar utama HP sebagai aplikasi: tombol **Pasang aplikasi**, atau menu Chrome → *Instal aplikasi* / Safari → *Bagikan → Tambahkan ke Layar Utama*.
+File: `manifest-survei.webmanifest`, `manifest-dashboard.webmanifest`, `sw.js`, `assets/pwa.js`, `assets/ikon/`. Jika mengubah daftar file inti, naikkan nama `CACHE` di `sw.js`.

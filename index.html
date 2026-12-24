@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Survei Kepuasan Pelanggan – PT. Patra Supplies and Services</title>
   <meta name="description" content="Survei kepuasan pelanggan layanan catering, laundry, dan housekeeping (anonim).">
+  <link rel="manifest" href="manifest-survei.webmanifest">
+  <meta name="theme-color" content="#12355b">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/ikon/form-32.png">
+  <link rel="apple-touch-icon" href="assets/ikon/form-apple-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Survei Patra">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -12,6 +20,8 @@
     <div class="wrap">
       <h1 id="judul">Survei Kepuasan Pelanggan PT. Patra Supplies and Services</h1>
       <p class="sub" id="subjudul"></p>
+      <button type="button" class="tombol-pasang" id="btnPasang" hidden>Pasang aplikasi di HP</button>
+      <p class="info-pasang" id="infoPasang" hidden>Di iPhone: ketuk tombol <b>Bagikan</b> di Safari, lalu pilih <b>Tambahkan ke Layar Utama</b>. Di Android: buka menu <b>⋮</b> Chrome, lalu pilih <b>Instal aplikasi</b> / <b>Tambahkan ke layar utama</b>.</p>
     </div>
   </header>
 
@@ -308,5 +318,6 @@
     else if (p === 'mess') mulai('lh');
   })();
   </script>
+  <script src="assets/pwa.js"></script>
 </body>
 </html>

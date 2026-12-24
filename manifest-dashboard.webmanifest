@@ -1,0 +1,18 @@
+{
+  "id": "./dashboard.html",
+  "name": "Dashboard Survei Kepuasan – PT. Patra Supplies and Services",
+  "short_name": "Dashboard Survei",
+  "description": "Dashboard hasil survei kepuasan pelanggan Site PT BUMA Adaro.",
+  "lang": "id",
+  "start_url": "./dashboard.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "assets/ikon/dash-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/ikon/dash-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/ikon/dash-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/ikon/dash-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

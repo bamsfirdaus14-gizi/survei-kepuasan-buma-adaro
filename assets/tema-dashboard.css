@@ -115,3 +115,5 @@ td.sel-kritis { font-weight: 700 !important; }
 .tm-sel:hover { filter: brightness(.95) saturate(1.1); }
 .tm-sel b { font-size: 12px; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 .tm-sel span { font-size: 17px; font-weight: 600; letter-spacing: -.02em; opacity: .85; font-variant-numeric: tabular-nums; }
+
+.info-pasang { background: #f5f5f7; color: var(--ink); }

@@ -270,3 +270,9 @@ body.cetak-semua .panel[data-panel="data"] { display: none; }
   .card, .kpi .k { break-inside: avoid; }
   .komentar { max-height: none; overflow: visible; }
 }
+
+/* Tombol pasang aplikasi HP */
+.tombol-pasang { margin-top: 12px; font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+.tombol-pasang:hover { background: rgba(255,255,255,.22); }
+.info-pasang { margin: 10px 0 0; font-size: 13px; line-height: 1.5; background: rgba(255,255,255,.12); border-radius: 10px; padding: 10px 12px; }
+@media (display-mode: standalone) { .tombol-pasang, .info-pasang { display: none !important; } }

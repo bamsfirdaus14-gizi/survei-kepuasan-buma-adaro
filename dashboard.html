@@ -4,17 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Dashboard Survei Kepuasan Pelanggan – Catering, Laundry & Housekeeping</title>
+  <title>Dashboard – Survei Kepuasan Pelanggan PT. Patra Supplies and Services</title>
+  <link rel="manifest" href="manifest-dashboard.webmanifest">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/ikon/dash-32.png">
+  <link rel="apple-touch-icon" href="assets/ikon/dash-apple-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Dashboard Survei">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/tema-dashboard.css">
 </head>
 <body>
   <header class="kop">
     <div class="wrap lebar">
-      <p class="merek">PT. Patra Supplies and Services · Dashboard</p>
-      <h1>Dashboard Survei Kepuasan Pelanggan</h1>
+      <p class="merek">Dashboard</p>
+      <h1>Survei Kepuasan Pelanggan PT. Patra Supplies and Services</h1>
       <p class="sub" id="subjudul"></p>
-      <div class="aksi-kop no-print">
+      <p class="info-pasang no-print" id="infoPasang" hidden>Di iPhone: ketuk <b>Bagikan</b> di Safari, lalu <b>Tambahkan ke Layar Utama</b>. Di Android: menu <b>⋮</b> Chrome, lalu <b>Instal aplikasi</b>.</p>
+      <div class="aksi-kop no-print"><button type="button" class="tombol sekunder" id="btnPasang" hidden>Pasang aplikasi</button>
         <button class="tombol sekunder kecil" id="btnMuat">Muat ulang</button>
         <button class="tombol sekunder kecil" id="btnCsv">Ekspor CSV</button>
         <button class="tombol sekunder kecil" id="btnCetak">Cetak laporan</button>
@@ -143,7 +152,7 @@
     } };
     Chart.register(LabelData);
     Chart.defaults.plugins.labelData = {};
-    $('#subjudul').textContent = C.PELANGGAN + ' · ' + C.LOKASI + ' · Catering, Laundry & Housekeeping';
+    $('#subjudul').textContent = C.LOKASI;
 
     const TAB = [['ringkasan', 'Ringkasan', '🏠'], ['rekap', 'Rekap & Visualisasi', '📊'], ['resume', 'Resume', '📝'], ['catering', 'Catering', '🍽️'], ['lh', 'Laundry & Housekeeping', '🧺'], ['swot', 'SWOT', '🧭'],
                  ['bcg', 'BCG Matrix', '🫧'], ['bsc', 'Balanced Scorecard', '🎯'], ['integrasi', 'Integrasi Strategi', '🔗'], ['data', 'Data', '🗂️']];
@@ -881,5 +890,6 @@
     if (DataSurvei.modeDemo() || kunci) muat(); else $('#gerbang').hidden = false;
   })();
   </script>
+  <script src="assets/pwa.js"></script>
 </body>
 </html>

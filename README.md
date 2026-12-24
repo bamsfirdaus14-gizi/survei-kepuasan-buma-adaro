@@ -56,3 +56,5 @@ Jika butir diubah, jalankan `siapkanSheet` di Apps Script: kolom disusun ulang b
 
 Dashboard (`dashboard.html`) bisa dipasang di layar utama HP: tombol **Pasang aplikasi**, atau menu Chrome → *Instal aplikasi* / Safari → *Bagikan → Tambahkan ke Layar Utama*. Formulir survei tetap halaman web biasa.
 File: `manifest-dashboard.webmanifest`, `sw.js` (scope `dashboard.html`), `assets/pwa.js`, `assets/ikon/`. Jika mengubah daftar file inti, naikkan nama `CACHE` di `sw.js`.
+
+**Setiap rilis:** naikkan nomor `?v=` pada tautan `config.js`, `assets/*.js` dan `assets/*.css` di `index.html` dan `dashboard.html`, supaya browser tidak memakai file lama dari cache.

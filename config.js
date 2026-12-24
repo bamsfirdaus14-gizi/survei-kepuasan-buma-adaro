@@ -79,7 +79,13 @@ window.SURVEI = {
       { id: 'l_hilang', nama: 'Tidak ada pakaian hilang atau tertukar', kritis: true, sla: 'L7–8' },
       { id: 'l_wangi', nama: 'Pakaian wangi dan wanginya bertahan lama', sla: 'Temuan' },
       { id: 'l_sprei', nama: 'Sprei, sarung bantal & guling dicuci sesuai jadwal (2 minggu sekali), bersih dan tidak rusak', sla: 'L9–14' },
-      { id: 'l_selimut', nama: 'Keset & selimut dicuci sesuai jadwal (2 minggu sekali), bersih dan tidak rusak', sla: 'L15–20' }] },
+      { id: 'l_selimut', nama: 'Keset & selimut dicuci sesuai jadwal (2 minggu sekali), bersih dan tidak rusak', sla: 'L15–20' },
+      // Sikap & kinerja petugas (di luar SLA)
+      { id: 'lp_ramah', nama: 'Petugas laundry ramah dan sopan saat menerima dan menyerahkan pakaian', sla: 'Petugas', sub: 'Sikap & Kinerja Petugas Laundry' },
+      { id: 'lp_etika', nama: 'Petugas menjaga privasi dan menghormati barang penghuni (menangani pakaian dengan hati-hati, tidak membuka atau membicarakan isi cucian)', sla: 'Petugas' },
+      { id: 'lp_jujur', nama: 'Barang yang tertinggal di kantong (uang, kunci, kartu) dikembalikan utuh', sla: 'Petugas' },
+      { id: 'lp_respon', nama: 'Petugas cepat menanggapi keluhan (pakaian telat, rusak, hilang, tertukar)', sla: 'Petugas' },
+      { id: 'lp_rapi', nama: 'Petugas berpenampilan rapi, berseragam, dan bersih', sla: 'Petugas' }] },
     { id: 'housekeeping', nama: 'Housekeeping', grup: 'lh', komentar: 'komentar_housekeeping',
       ket: 'Area: kamar, koridor, ruang TV, ruang makan, ruang & lapangan olahraga, klinik, tempat ibadah, ruang seni, area air minum, dan toilet mess.', butir: [
       { id: 'hk_lantai', nama: 'Lantai bersih, tidak licin, tidak ada sampah atau genangan air', kritis: true, sla: 'HK1' },
@@ -90,7 +96,13 @@ window.SURVEI = {
       { id: 'hk_air', nama: 'Dispenser & galon air minum bersih, tidak bocor, air minum selalu tersedia', kritis: true, sla: 'HK8–10' },
       { id: 'hk_toilet', nama: 'Toilet bersih, tidak becek, tidak berbau', kritis: true, sla: 'HK11–12' },
       { id: 'hk_bak', nama: 'Bak air toilet bersih, tidak ada jentik', kritis: true, sla: 'HK13' },
-      { id: 'hk_perbaikan', nama: 'Kerusakan perlengkapan (kran, pintu, lampu, dll.) cepat dilaporkan dan diperbaiki', sla: 'HK14' }] }
+      { id: 'hk_perbaikan', nama: 'Kerusakan perlengkapan (kran, pintu, lampu, dll.) cepat dilaporkan dan diperbaiki', sla: 'HK14' },
+      // Sikap & kinerja petugas (di luar SLA)
+      { id: 'hp_ramah', nama: 'Petugas housekeeping ramah dan sopan kepada penghuni', sla: 'Petugas', sub: 'Sikap & Kinerja Petugas Housekeeping' },
+      { id: 'hp_etika', nama: 'Petugas menghormati privasi dan barang penghuni (mengetuk/izin sebelum masuk, tidak memindahkan barang pribadi)', sla: 'Petugas' },
+      { id: 'hp_disiplin', nama: 'Petugas bekerja sesuai jadwal dan mudah dihubungi saat dibutuhkan', sla: 'Petugas' },
+      { id: 'hp_respon', nama: 'Petugas cepat menindaklanjuti permintaan atau keluhan penghuni', sla: 'Petugas' },
+      { id: 'hp_apd', nama: 'Petugas memakai seragam dan APD (sarung tangan, masker) saat membersihkan toilet dan sampah', sla: 'Petugas' }] }
   ],
 
   TREN: ['Lebih baik', 'Sama saja', 'Lebih buruk', 'Belum 6 bulan / tidak tahu'],

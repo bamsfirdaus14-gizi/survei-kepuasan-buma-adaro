@@ -63,6 +63,11 @@ const KOLOM = [
   ['l_wangi', 'Laundry – Wangi bertahan lama'],
   ['l_sprei', 'Laundry – Sprei, sarung bantal & guling sesuai jadwal (SLA L9–14)'],
   ['l_selimut', 'Laundry – Keset & selimut sesuai jadwal (SLA L15–20)'],
+  ['lp_ramah', 'Petugas Laundry – Ramah & sopan'],
+  ['lp_etika', 'Petugas Laundry – Menjaga privasi & barang penghuni'],
+  ['lp_jujur', 'Petugas Laundry – Barang tertinggal dikembalikan utuh'],
+  ['lp_respon', 'Petugas Laundry – Cepat menanggapi keluhan'],
+  ['lp_rapi', 'Petugas Laundry – Penampilan rapi & berseragam'],
   ['komentar_laundry', 'Komentar Laundry'],
   ['hk_lantai', 'Housekeeping – Lantai bersih, tidak licin/genangan (SLA HK1)'],
   ['hk_perabot', 'Housekeeping – Furniture & peralatan tidak berdebu (SLA HK2, HK5)'],
@@ -73,13 +78,18 @@ const KOLOM = [
   ['hk_toilet', 'Housekeeping – Toilet bersih, tidak becek/berbau (SLA HK11–12)'],
   ['hk_bak', 'Housekeeping – Bak air tanpa jentik (SLA HK13)'],
   ['hk_perbaikan', 'Housekeeping – Kerusakan cepat diperbaiki (SLA HK14)'],
+  ['hp_ramah', 'Petugas Housekeeping – Ramah & sopan'],
+  ['hp_etika', 'Petugas Housekeeping – Menghormati privasi & barang penghuni'],
+  ['hp_disiplin', 'Petugas Housekeeping – Sesuai jadwal & mudah dihubungi'],
+  ['hp_respon', 'Petugas Housekeeping – Cepat menindaklanjuti keluhan'],
+  ['hp_apd', 'Petugas Housekeeping – Seragam & APD'],
   ['komentar_housekeeping', 'Komentar Housekeeping'],
   ['penting', 'Aspek Paling Penting']
 ];
 const MESS = ['Diamond', 'Emerald', 'Kalimaya', 'Ruby', 'Topaz', 'Zamrud', 'Saphire'];
 const JENIS = ['Catering + Laundry/HK', 'Catering', 'Laundry/HK'];
 const ID_CATERING = ["c_rasa", "c_aroma", "c_kematangan", "c_suhu", "c_kesegaran", "m_variasi", "m_porsi", "m_gizi", "m_sehat", "m_selera", "k_ruang", "k_alat", "k_petugas", "k_saji", "p_ramah", "p_cepat", "p_jam", "p_tersedia", "p_keluhan", "pm_waktu", "pm_kemasan", "pm_kondisi", "pm_isi"];
-const ID_LH = ["l_sameday", "l_tagging", "l_utuh", "l_noda", "l_hilang", "l_wangi", "l_sprei", "l_selimut", "hk_lantai", "hk_perabot", "hk_sampah", "hk_dinding", "hk_halaman", "hk_air", "hk_toilet", "hk_bak", "hk_perbaikan"];
+const ID_LH = ["l_sameday", "l_tagging", "l_utuh", "l_noda", "l_hilang", "l_wangi", "l_sprei", "l_selimut", "lp_ramah", "lp_etika", "lp_jujur", "lp_respon", "lp_rapi", "hk_lantai", "hk_perabot", "hk_sampah", "hk_dinding", "hk_halaman", "hk_air", "hk_toilet", "hk_bak", "hk_perbaikan", "hp_ramah", "hp_etika", "hp_disiplin", "hp_respon", "hp_apd"];
 
 function siapkanSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();

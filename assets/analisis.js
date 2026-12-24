@@ -115,7 +115,9 @@
       ['Pembelajaran & Pertumbuhan', 'Skor keramahan dan kesopanan petugas catering', 'Survei', 'skor', 'Naik', T.skor, mean(item('p_ramah')), 'Pelayanan'],
       ['Pembelajaran & Pertumbuhan', 'Skor kebersihan & APD petugas catering', 'Survei', 'skor', 'Naik', T.skor, mean(item('k_petugas')), 'Kebersihan dan Keamanan Pangan'],
       ['Pembelajaran & Pertumbuhan', 'Skor tanggapan terhadap keluhan', 'Survei', 'skor', 'Naik', T.skor, mean(item('p_keluhan')), 'Pelayanan'],
-      ['Pembelajaran & Pertumbuhan', 'Skor respons perbaikan kerusakan (SLA HK14)', 'Survei', 'skor', 'Naik', T.skor, mean(item('hk_perbaikan')), 'Housekeeping']
+      ['Pembelajaran & Pertumbuhan', 'Skor respons perbaikan kerusakan (SLA HK14)', 'Survei', 'skor', 'Naik', T.skor, mean(item('hk_perbaikan')), 'Housekeeping'],
+      ['Pembelajaran & Pertumbuhan', 'Skor sikap & kinerja petugas laundry', 'Survei', 'skor', 'Naik', T.skor, rata(['lp_ramah', 'lp_etika', 'lp_jujur', 'lp_respon', 'lp_rapi'].map((id) => mean(item(id))).filter((v) => v != null)), 'Laundry'],
+      ['Pembelajaran & Pertumbuhan', 'Skor sikap & kinerja petugas housekeeping', 'Survei', 'skor', 'Naik', T.skor, rata(['hp_ramah', 'hp_etika', 'hp_disiplin', 'hp_respon', 'hp_apd'].map((id) => mean(item(id))).filter((v) => v != null)), 'Housekeeping']
     ].concat((C.BSC_MANUAL || []).map((m) => [m.p, m.kpi, 'Input manual (config.js)', m.sat, m.arah, m.target, m.aktual == null ? null : Number(m.aktual), m.asp || '(Umum)']));
     const PERSPEKTIF = ['Keuangan', 'Pelanggan', 'Proses Bisnis Internal', 'Pembelajaran & Pertumbuhan'];
     const bscBaris = kpi.map((k) => ({ p: k[0], kpi: k[1], src: k[2], sat: k[3], arah: k[4], target: k[5], aktual: k[6], asp: k[7], c: capaian(k[4], k[5], k[6]) }))

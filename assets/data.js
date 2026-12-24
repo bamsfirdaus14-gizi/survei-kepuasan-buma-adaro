@@ -72,7 +72,8 @@
         j.c_usulan = i % 2 ? 'Tambah menu nusantara' : ''; j.c_keluhan = '';
       } else { j.sudah_isi_catering = i % 2 ? 'Sudah' : 'Belum'; }
       if (adaLH) C.UNIT.filter((u) => u.grup === 'lh').forEach((u) => {
-        u.butir.forEach((b) => { j[b.id] = acak(dasar[u.id]); }); j[u.komentar] = i % 3 ? '' : pilih(['Pakaian kadang telat kembali', 'Kamar bersih', 'Toilet perlu dicek lebih sering'], i);
+        u.butir.forEach((b) => { j[b.id] = (b.wajib === false && i % 4 === 0) ? '' : acak(dasar[u.id]); });
+        if (u.masalah) { const o = u.masalah.opsi; j[u.masalah.id] = i % 3 === 0 ? o[o.length - 1] : [o[i % (o.length - 1)], o[(i * 3 + 1) % (o.length - 1)]].filter((v, k, a) => a.indexOf(v) === k).join(', '); } j[u.komentar] = i % 3 ? '' : pilih(['Pakaian kadang telat kembali', 'Kamar bersih', 'Toilet perlu dicek lebih sering'], i);
         unitDinilai.push(u.nama);
       });
       j.penting = unitDinilai.filter((x, k) => (k + i) % 3 === 0).slice(0, 3).join(', ') || unitDinilai[0];

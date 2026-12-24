@@ -110,6 +110,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid rgba(29,79,130,.2
 .opsi { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid #c5cdd9; border-radius: 8px; cursor: pointer; background: #fff; font-size: 15px; line-height: 1.35; }
 .opsi input { margin: 2px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--navy); }
 .opsi:has(input:checked) { border-color: var(--navy); background: #eef3fa; }
+.opsional-tag { margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--muted); background: #eef1f5; border-radius: 999px; padding: 2px 8px; vertical-align: middle; letter-spacing: .02em; }
 .sub-unit { font-size: 14px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: .04em; margin: 22px 0 4px; padding-top: 14px; border-top: 1px dashed var(--line); }
 .sub-unit:first-of-type { border-top: 0; padding-top: 0; margin-top: 8px; }
 .opsi-jabatan span { display: flex; flex-direction: column; gap: 3px; }

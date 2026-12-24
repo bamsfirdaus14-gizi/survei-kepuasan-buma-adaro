@@ -581,6 +581,16 @@
           options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, labelData: { format: (v) => koma(v, v % 1 ? 1 : 0) + '%' } }, scales: { x: { grid: { display: false } }, y: { min: 0, max: 100, ticks: { callback: (v) => v + '%' } } } },
           plugins: [garis('y', SL.target)] }));
       }
+      Object.keys(H.masalah || {}).forEach((nm, k) => {
+        const ms = H.masalah[nm]; if (!ms.n) return;
+        const idc = 'hMasalah' + k, lab = ms.opsi;
+        h += bagianRekap(++no, 'Masalah ' + nm + ' yang Dialami Penghuni', ['Masalah (1 bulan terakhir)', 'Jumlah', '% Penghuni'],
+          lab.map((o, j) => { const p = ms.hitung[o] / ms.n, akhir = j === lab.length - 1; return [esc(o) + (!akhir && p >= C.AMBANG_INSIDEN ? ' <span class="st st-kurang">≥ ' + pct(C.AMBANG_INSIDEN) + '</span>' : ''), ms.hitung[o], pct(p)]; }), idc,
+          'Dari ' + ms.n + ' penghuni yang menjawab; boleh lebih dari satu pilihan. Merah = dialami ≥ ' + pct(C.AMBANG_INSIDEN) + ' penghuni (dihitung sebagai Threat di SWOT dan prioritas).', Math.max(280, lab.length * 30 + 40));
+        g.push(() => barH(idc, lab.map((o) => { const t = A.singkat(o); return t.length > 24 ? t.slice(0, 23).trim() + '…' : t; }), lab.map((o) => +(ms.hitung[o] / ms.n * 100).toFixed(1)),
+          lab.map((o, j) => j === lab.length - 1 ? KPI.ok : ms.hitung[o] / ms.n >= C.AMBANG_INSIDEN ? KPI.belum : KPI.dekat),
+          { plugins: { legend: { display: false }, labelData: { format: (v) => koma(v, 0) + '%' } }, scales: { x: { beginAtZero: true, suggestedMax: 30, ticks: { callback: (v) => v + '%' } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } } }));
+      });
       const messL = C.MESS.filter((m) => rows.some((r) => r.mess === m)), mr = messL.map((m) => rows.filter((r) => r.mess === m));
       const skM = messL.map((m, i) => ({ m: m, n: mr[i].length, l: rataButir(mr[i], idsUnit(C.UNIT.filter((u) => u.nama === 'Laundry')[0])).m, h: rataButir(mr[i], idsUnit(C.UNIT.filter((u) => u.nama === 'Housekeeping')[0])).m }));
       h += bagianRekap(++no, 'Skor HKL per Mess', ['Mess', 'Responden', 'Housekeeping', 'Laundry', 'Status'], skM.map((x) => [esc('Mess ' + x.m), x.n, koma(x.h), koma(x.l), statusSkor(A.rata([x.h, x.l].filter((v) => v != null)))]), 'hMess');

@@ -1,6 +1,6 @@
-/* Aplikasi HP: daftarkan service worker + tombol "Pasang aplikasi" */
+/* Aplikasi HP (khusus dashboard): service worker + tombol "Pasang aplikasi" */
 (function () {
-  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './dashboard.html' }).catch(() => {}));
   const tombol = document.getElementById('btnPasang'), info = document.getElementById('infoPasang');
   if (!tombol) return;
   const terpasang = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;

@@ -117,3 +117,27 @@ td.sel-kritis { font-weight: 700 !important; }
 .tm-sel span { font-size: 17px; font-weight: 600; letter-spacing: -.02em; opacity: .85; font-variant-numeric: tabular-nums; }
 
 .info-pasang { background: #f5f5f7; color: var(--ink); }
+
+/* ===== Ramah HP ===== */
+.rekap-baris > * { min-width: 0; }
+@media (max-width: 860px) { .rekap-baris { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+@media (max-width: 600px) {
+  .card { padding: 16px; border-radius: 16px; }
+  .kop h1 { font-size: 22px; line-height: 1.25; }
+  .kop .aksi-kop { gap: 6px; }
+  .kop .tombol { padding: 7px 12px; font-size: 13px; }
+  .kartu-rekap { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kartu-rekap .k .v { font-size: 24px; }
+  .kartu-rekap .k .l { font-size: 12px; }
+  .kpi { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  table { font-size: 13px; }
+  th, td { padding: 7px 6px; }
+  .sub-menu { display: flex; width: 100%; } .sub-menu button { flex: 1; padding: 7px 8px; font-size: 13px; }
+  .rekap-grafik { padding: 10px; }
+  .judul-grafik { font-size: 12px; }
+  .treemap { border-radius: 10px; }
+  .tm-sel { padding: 4px 6px; } .tm-sel b { font-size: 11px; } .tm-sel span { font-size: 14px; }
+  .legenda-kpi, .legenda-heat { font-size: 11px; }
+  .menu-gelembung { right: 12px; bottom: 12px; }
+}
+.st { white-space: nowrap; }

@@ -116,7 +116,7 @@
       ['Pembelajaran & Pertumbuhan', 'Skor kebersihan & APD petugas catering', 'Survei', 'skor', 'Naik', T.skor, mean(item('k_petugas')), 'Kebersihan dan Keamanan Pangan'],
       ['Pembelajaran & Pertumbuhan', 'Skor tanggapan terhadap keluhan', 'Survei', 'skor', 'Naik', T.skor, mean(item('p_keluhan')), 'Pelayanan'],
       ['Pembelajaran & Pertumbuhan', 'Skor respons perbaikan kerusakan (SLA HK14)', 'Survei', 'skor', 'Naik', T.skor, mean(item('hk_perbaikan')), 'Housekeeping'],
-      ['Pembelajaran & Pertumbuhan', 'Skor sikap & kinerja petugas laundry', 'Survei', 'skor', 'Naik', T.skor, rata(['lp_ramah', 'lp_etika', 'lp_jujur', 'lp_respon', 'lp_rapi'].map((id) => mean(item(id))).filter((v) => v != null)), 'Laundry'],
+      ['Pembelajaran & Pertumbuhan', 'Skor sikap & kinerja petugas laundry', 'Survei', 'skor', 'Naik', T.skor, rata(['lp_ramah', 'lp_etika', 'lp_jujur', 'lp_respon'].map((id) => mean(item(id))).filter((v) => v != null)), 'Laundry'],
       ['Pembelajaran & Pertumbuhan', 'Skor sikap & kinerja petugas housekeeping', 'Survei', 'skor', 'Naik', T.skor, rata(['hp_ramah', 'hp_etika', 'hp_disiplin', 'hp_respon', 'hp_apd'].map((id) => mean(item(id))).filter((v) => v != null)), 'Housekeeping']
     ].concat((C.BSC_MANUAL || []).map((m) => [m.p, m.kpi, 'Input manual (config.js)', m.sat, m.arah, m.target, m.aktual == null ? null : Number(m.aktual), m.asp || '(Umum)']));
     const PERSPEKTIF = ['Keuangan', 'Pelanggan', 'Proses Bisnis Internal', 'Pembelajaran & Pertumbuhan'];
@@ -138,6 +138,15 @@
       const p = nIns ? insiden[t] / nIns : 0;
       if (p >= C.AMBANG_INSIDEN) ekstra.catering.T.push(Math.round(p * 100) + '% responden mengalami: ' + t);
     });
+    // Masalah laundry/housekeeping (checkbox): hitung per pilihan; ≥ ambang insiden → Threat
+    const masalah = {};
+    C.UNIT.filter((u) => u.masalah).forEach((u) => {
+      const isi = rows.map((r) => String(r[u.masalah.id] || '')).filter((v) => v.trim());
+      const hitung = {}; u.masalah.opsi.forEach((o) => { hitung[o] = isi.filter((v) => v.indexOf(o) >= 0).length; });
+      const tinggi = u.masalah.opsi.slice(0, -1).filter((o) => isi.length && hitung[o] / isi.length >= C.AMBANG_INSIDEN);
+      masalah[u.nama] = { id: u.masalah.id, opsi: u.masalah.opsi, n: isi.length, hitung: hitung, tinggi: tinggi };
+      tinggi.forEach((o) => ekstra[u.grup].T.push(Math.round(hitung[o] / isi.length * 100) + '% penghuni mengalami: ' + o.toLowerCase() + ' (' + u.nama + ')'));
+    });
     units.filter((u) => u.mean != null).sort((a, b) => b.pPenting - a.pPenting).slice(0, 2).forEach((u) => {
       ekstra[u.grup].O.push('"' + u.nama + '" dianggap penting oleh ' + Math.round(u.pPenting * 100) + '% responden → fokus program peningkatan');
     });
@@ -152,6 +161,8 @@
       let nT = u.swot.T;
       if (u.nama === 'Kebersihan dan Keamanan Pangan' && nIns && pPangan >= C.AMBANG_INSIDEN) { nT++; alasan.push('insiden pangan ' + Math.round(pPangan * 100) + '%'); }
       if (u.nama === 'Pelayanan' && nIns && pHabis >= C.AMBANG_INSIDEN) { nT++; alasan.push('kehabisan menu/porsi ' + Math.round(pHabis * 100) + '%'); }
+      const ms = masalah[u.nama];
+      if (ms && ms.tinggi.length) { nT++; alasan.push('masalah ≥ ' + Math.round(C.AMBANG_INSIDEN * 100) + '%: ' + ms.tinggi.map((o) => o.toLowerCase()).join(', ')); }
       if (nT) { skor += 3; if (u.swot.T) alasan.unshift(u.swot.T + ' butir Threat'); alasan.unshift('Threat'); }
       if (u.swot.W) { skor += 2; alasan.push(u.swot.W + ' butir Weakness'); }
       if (b.kuad === 'Question Mark') { skor += 2; alasan.push('BCG Question Mark'); } else if (b.kuad === 'Dog') { skor += 1; alasan.push('BCG Dog'); }
@@ -182,7 +193,7 @@
       lh: { indeks: indeksLH, kat: kategoriIndeks(indeksLH), pSudahCatering: pSudahCatering, nLHonly: nLHonly.length },
       bcg: { cutX: cutX, cutY: cutY, data: bcg },
       bsc: { baris: bscBaris, ring: bscRing, total: bscTotal, status: statusKPI, kat: katSkor },
-      ekstra: ekstra, komentar: komentar, integrasi: integrasi, profil: profil, kategoriIndeks: kategoriIndeks
+      ekstra: ekstra, masalah: masalah, komentar: komentar, integrasi: integrasi, profil: profil, kategoriIndeks: kategoriIndeks
     };
   }
 

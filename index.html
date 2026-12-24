@@ -5,14 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Survei Kepuasan Pelanggan – PT. Patra Supplies and Services</title>
   <meta name="description" content="Survei kepuasan pelanggan layanan catering, laundry, dan housekeeping (anonim).">
-  <link rel="manifest" href="manifest-survei.webmanifest">
-  <meta name="theme-color" content="#12355b">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/ikon/form-32.png">
-  <link rel="apple-touch-icon" href="assets/ikon/form-apple-180.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Survei Patra">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -20,8 +13,6 @@
     <div class="wrap">
       <h1 id="judul">Survei Kepuasan Pelanggan PT. Patra Supplies and Services</h1>
       <p class="sub" id="subjudul"></p>
-      <button type="button" class="tombol-pasang" id="btnPasang" hidden>Pasang aplikasi di HP</button>
-      <p class="info-pasang" id="infoPasang" hidden>Di iPhone: ketuk tombol <b>Bagikan</b> di Safari, lalu pilih <b>Tambahkan ke Layar Utama</b>. Di Android: buka menu <b>⋮</b> Chrome, lalu pilih <b>Instal aplikasi</b> / <b>Tambahkan ke layar utama</b>.</p>
     </div>
   </header>
 
@@ -114,8 +105,8 @@
         (opt.bantu ? '<span class="bantu">' + esc(opt.bantu) + '</span>' : '') + '</span>' + isiHtml +
         '<div class="pesan-galat">' + esc(opt.galat || 'Wajib diisi.') + '</div></div>';
     };
-    const skala = (b) => '<div class="butir" data-cek="radio:' + b.id + '">' +
-      '<div class="tanya">' + esc(b.nama) + '<span class="wajib">*</span></div><div class="pilihan">' +
+    const skala = (b) => '<div class="butir"' + (b.wajib === false ? '' : ' data-cek="radio:' + b.id + '"') + '>' +
+      '<div class="tanya">' + esc(b.nama) + (b.wajib === false ? '<span class="opsional-tag">opsional</span>' : '<span class="wajib">*</span>') + '</div><div class="pilihan">' +
       C.SKALA.map((s, i) => '<input type="radio" id="' + b.id + '_' + (i + 1) + '" name="' + b.id + '" value="' + (i + 1) + '">' +
         '<label for="' + b.id + '_' + (i + 1) + '"><b>' + (i + 1) + '</b>' + esc(s) + '</label>').join('') +
       '</div><div class="pesan-galat">Pilih salah satu skor.</div></div>';
@@ -176,7 +167,8 @@
       lh: {
         judul: 'Laundry & Housekeeping', html: () =>
           '<section class="card"><h2>Penilaian Laundry &amp; Housekeeping</h2><p class="ket">Khusus penghuni mess. Beri nilai setiap pernyataan.</p>' + keteranganSkala + '</section>' +
-          UNIT_LH.map((u) => '<section class="card"><h2>' + esc(u.nama) + '</h2>' + (u.ket ? '<p class="ket">' + esc(u.ket) + '</p>' : '') + u.butir.map((b) => (b.sub ? '<h3 class="sub-unit">' + esc(b.sub) + '</h3>' : (u.butir[0] === b && u.subAwal ? '<h3 class="sub-unit">' + esc(u.subAwal) + '</h3>' : '')) + skala(b)).join('') +
+          UNIT_LH.map((u) => '<section class="card"><h2>' + esc(u.nama) + '</h2>' + (u.ket ? '<p class="ket">' + esc(u.ket) + '</p>' : '') + u.butir.map((b) => (b.sub ? '<h3 class="sub-unit">' + esc(b.sub) + '</h3><p class="ket">Tidak wajib diisi – lewati butir yang tidak Anda ketahui.</p>' : (u.butir[0] === b && u.subAwal ? '<h3 class="sub-unit">' + esc(u.subAwal) + '</h3>' : '')) + skala(b)).join('') +
+            (u.masalah ? field(u.masalah.tanya, opsiCek(u.masalah.id, u.masalah.opsi), { cek: 'cek:' + u.masalah.id, bantu: 'Boleh pilih lebih dari satu. Pilih "Tidak ada masalah" jika tidak pernah mengalami.' }) : '') +
             field('Komentar ' + u.nama, '<textarea name="' + u.komentar + '" maxlength="1000"></textarea>', { wajib: false, bantu: 'Opsional – saran atau keluhan' }) + '</section>').join('')
       },
       prioritas: {
@@ -253,10 +245,13 @@
     form.addEventListener('change', function (e) {
       const box = e.target.closest('[data-cek]'); if (box) box.classList.remove('galat');
       if (e.target.name === 'penting' && daftar('penting').length > 3) { e.target.checked = false; box.classList.add('galat'); }
-      if (e.target.name === 'insiden') {
-        const tp = C.INSIDEN[C.INSIDEN.length - 1];
-        if (e.target.value === tp && e.target.checked) $$('[name="insiden"]').forEach((c) => { if (c.value !== tp) c.checked = false; });
-        else if (e.target.checked) $$('[name="insiden"]').forEach((c) => { if (c.value === tp) c.checked = false; });
+      const EKSKLUSIF = { insiden: C.INSIDEN[C.INSIDEN.length - 1] };
+      UNIT_LH.forEach((u) => { if (u.masalah) EKSKLUSIF[u.masalah.id] = u.masalah.opsi[u.masalah.opsi.length - 1]; });
+      const tp = EKSKLUSIF[e.target.name];
+      if (tp) {
+        const nm = e.target.name;
+        if (e.target.value === tp && e.target.checked) $$('[name="' + nm + '"]').forEach((c) => { if (c.value !== tp) c.checked = false; });
+        else if (e.target.checked) $$('[name="' + nm + '"]').forEach((c) => { if (c.value === tp) c.checked = false; });
       }
     });
 
@@ -290,7 +285,7 @@
       } else {
         j.sudah_isi_catering = nilai('sudah_isi_catering');
       }
-      if (adaLH) UNIT_LH.forEach((u) => { u.butir.forEach((b) => { j[b.id] = Number(nilai(b.id)); }); j[u.komentar] = form.elements[u.komentar].value.trim(); });
+      if (adaLH) UNIT_LH.forEach((u) => { u.butir.forEach((b) => { const v = nilai(b.id); j[b.id] = v ? Number(v) : ''; }); if (u.masalah) j[u.masalah.id] = daftar(u.masalah.id).join(', '); j[u.komentar] = form.elements[u.komentar].value.trim(); });
       j.penting = daftar('penting').join(', ');
 
       const tombol = $('#btnLanjut');
@@ -318,6 +313,9 @@
     else if (p === 'mess') mulai('lh');
   })();
   </script>
-  <script src="assets/pwa.js"></script>
+  <script>
+    // Formulir bukan aplikasi HP: lepas service worker lama yang sempat terpasang di halaman ini
+    if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => { if (!/dashboard\.html$/.test(r.scope)) r.unregister(); })).catch(() => {});
+  </script>
 </body>
 </html>

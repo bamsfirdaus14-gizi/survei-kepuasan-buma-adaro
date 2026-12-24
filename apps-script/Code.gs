@@ -61,8 +61,6 @@ const KOLOM = [
   ['l_noda', 'Laundry – Bersih, tidak ada noda (SLA L6)'],
   ['l_utuh', 'Laundry – Pakaian utuh, tidak rusak (SLA L5)'],
   ['l_wangi', 'Laundry – Wangi bertahan lama'],
-  ['l_sprei', 'Laundry – Sprei, sarung bantal & guling sesuai jadwal (SLA L9–14)'],
-  ['l_selimut', 'Laundry – Keset & selimut sesuai jadwal (SLA L15–20)'],
   ['lp_ramah', 'Petugas Laundry – Ramah & sopan'],
   ['lp_etika', 'Petugas Laundry – Menjaga privasi & barang penghuni'],
   ['lp_jujur', 'Petugas Laundry – Barang tertinggal dikembalikan utuh'],
@@ -73,11 +71,7 @@ const KOLOM = [
   ['hk_perabot', 'Housekeeping – Furniture & peralatan tidak berdebu (SLA HK2, HK5)'],
   ['hk_dinding', 'Housekeeping – Dinding, langit-langit, jendela bersih (SLA HK4)'],
   ['hk_toilet', 'Housekeeping – Toilet bersih, tidak becek/berbau (SLA HK11–12)'],
-  ['hk_bak', 'Housekeeping – Bak air tanpa jentik (SLA HK13)'],
   ['hk_air', 'Housekeeping – Dispenser & galon air minum (SLA HK8–10)'],
-  ['hk_sampah', 'Housekeeping – Sampah tidak menumpuk (SLA HK3)'],
-  ['hk_halaman', 'Housekeeping – Lapangan & halaman rapi (SLA HK6–7)'],
-  ['hk_perbaikan', 'Housekeeping – Kerusakan cepat diperbaiki (SLA HK14)'],
   ['hp_ramah', 'Petugas Housekeeping – Ramah & sopan'],
   ['hp_etika', 'Petugas Housekeeping – Menghormati privasi & barang penghuni'],
   ['hp_disiplin', 'Petugas Housekeeping – Sesuai jadwal & mudah dihubungi'],
@@ -90,7 +84,7 @@ const KOLOM = [
 const MESS = ['Diamond', 'Emerald', 'Kalimaya', 'Ruby', 'Topaz', 'Zamrud', 'Saphire'];
 const JENIS = ['Catering + Laundry/HK', 'Catering', 'Laundry/HK'];
 const ID_CATERING = ["c_rasa", "c_aroma", "c_kematangan", "c_suhu", "c_kesegaran", "m_variasi", "m_porsi", "m_gizi", "m_sehat", "m_selera", "k_ruang", "k_alat", "k_petugas", "k_saji", "p_ramah", "p_cepat", "p_jam", "p_tersedia", "p_keluhan", "pm_waktu", "pm_kemasan", "pm_kondisi", "pm_isi"];
-const ID_LH = ["l_tagging", "l_sameday", "l_hilang", "l_noda", "l_utuh", "l_wangi", "l_sprei", "l_selimut", "lp_ramah", "lp_etika", "lp_jujur", "lp_respon", "hk_lantai", "hk_perabot", "hk_dinding", "hk_toilet", "hk_bak", "hk_air", "hk_sampah", "hk_halaman", "hk_perbaikan", "hp_ramah", "hp_etika", "hp_disiplin", "hp_respon", "hp_apd"];
+const ID_LH = ["l_tagging", "l_sameday", "l_hilang", "l_noda", "l_utuh", "l_wangi", "lp_ramah", "lp_etika", "lp_jujur", "lp_respon", "hk_lantai", "hk_perabot", "hk_dinding", "hk_toilet", "hk_air", "hp_ramah", "hp_etika", "hp_disiplin", "hp_respon", "hp_apd"];
 // Butir sikap petugas boleh kosong
 const ID_OPSIONAL = ["lp_ramah", "lp_etika", "lp_jujur", "lp_respon", "hp_ramah", "hp_etika", "hp_disiplin", "hp_respon", "hp_apd"];
 

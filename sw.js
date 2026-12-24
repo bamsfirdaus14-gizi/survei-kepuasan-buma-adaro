@@ -1,7 +1,7 @@
 /* Service worker – aplikasi HP dashboard survei (scope: dashboard.html saja).
    Halaman & aset diambil dari jaringan dulu (supaya selalu versi terbaru),
    lalu cadangan dari cache jika sinyal hilang. Data survei (Google Apps Script) tidak pernah di-cache. */
-const CACHE = 'dashboard-patra-v3';
+const CACHE = 'dashboard-patra-v4';
 const INTI = ['./dashboard.html', './config.js',
   './assets/style.css', './assets/tema-dashboard.css', './assets/data.js', './assets/analisis.js', './assets/pwa.js', './assets/chart.umd.min.js',
   './assets/ikon/dash-192.png', './manifest-dashboard.webmanifest'];

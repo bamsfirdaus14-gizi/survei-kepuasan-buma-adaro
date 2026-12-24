@@ -86,16 +86,15 @@ window.SURVEI = {
       { id: 'l_hilang', nama: 'Pakaian kembali lengkap, tidak ada yang hilang atau tertukar', kritis: true, sla: 'L7–8' },
       { id: 'l_noda', nama: 'Pakaian bersih, tidak ada noda', kritis: true, sla: 'L6' },
       { id: 'l_utuh', nama: 'Pakaian kembali utuh, tidak rusak', kritis: true, sla: 'L5' },
-      { id: 'l_wangi', nama: 'Pakaian wangi dan wanginya bertahan lama', sla: 'Temuan' },
-      { id: 'l_sprei', nama: 'Sprei, sarung bantal & guling dicuci sesuai jadwal (2 minggu sekali), bersih dan tidak rusak', sla: 'L9–14' },
-      { id: 'l_selimut', nama: 'Keset & selimut dicuci sesuai jadwal (2 minggu sekali), bersih dan tidak rusak', sla: 'L15–20' },
+      { id: 'l_wangi', nama: 'Pakaian wangi', sla: 'Temuan' },
       // Sikap & kinerja petugas (di luar SLA, tidak wajib). Petugas laundry tidak masuk kamar → tanpa butir penampilan.
       { id: 'lp_ramah', nama: 'Petugas laundry ramah dan sopan saat menerima dan menyerahkan pakaian', sla: 'Petugas', wajib: false, sub: 'Sikap & Kinerja Petugas Laundry' },
       { id: 'lp_etika', nama: 'Petugas menjaga privasi dan menghormati barang penghuni (menangani pakaian dengan hati-hati, tidak membuka atau membicarakan isi cucian)', sla: 'Petugas', wajib: false },
       { id: 'lp_jujur', nama: 'Barang yang tertinggal di kantong (uang, kunci, kartu) dikembalikan utuh', sla: 'Petugas', wajib: false },
       { id: 'lp_respon', nama: 'Petugas cepat menanggapi keluhan (pakaian telat, rusak, hilang, tertukar)', sla: 'Petugas', wajib: false }],
       masalah: { id: 'masalah_laundry', tanya: 'Dalam 1 bulan terakhir, masalah laundry apa yang pernah Anda alami?',
-        opsi: ['Pakaian kembali lebih dari 24 jam', 'Pakaian tidak diberi label/nomor', 'Pakaian hilang atau tertukar', 'Pakaian masih bernoda', 'Pakaian rusak (robek, luntur, kancing lepas)', 'Pakaian tidak wangi / bau apek', 'Sprei, sarung bantal/guling tidak diganti sesuai jadwal', 'Keset atau selimut tidak dicuci sesuai jadwal', 'Tidak ada masalah'] } },
+        // hanya hal yang TIDAK dinilai dengan skala di atas (SLA L9–20 dan laundry unlimited)
+        opsi: ['Sprei, sarung bantal/guling tidak diganti sesuai jadwal (2 minggu sekali)', 'Keset atau selimut tidak dicuci sesuai jadwal (2 minggu sekali)', 'Jumlah pakaian yang boleh dicuci dibatasi', 'Tidak ada masalah'] } },
     { id: 'housekeeping', nama: 'Housekeeping', grup: 'lh', komentar: 'komentar_housekeeping',
       ket: 'Nilailah kebersihan area mess yang Anda gunakan sehari-hari: kamar, koridor, ruang TV, ruang makan, ruang dan lapangan olahraga, klinik, tempat ibadah, ruang seni, tempat air minum, dan toilet.',
       subAwal: 'Kebersihan Area Mess', butir: [
@@ -103,11 +102,7 @@ window.SURVEI = {
       { id: 'hk_perabot', nama: 'Furniture, perabot & peralatan bersih, tidak berdebu', sla: 'HK2, HK5' },
       { id: 'hk_dinding', nama: 'Dinding, langit-langit & jendela bersih, tidak ada sarang laba-laba', sla: 'HK4' },
       { id: 'hk_toilet', nama: 'Toilet bersih, tidak becek, tidak berbau', kritis: true, sla: 'HK11–12' },
-      { id: 'hk_bak', nama: 'Bak air toilet bersih, tidak ada jentik', kritis: true, sla: 'HK13' },
       { id: 'hk_air', nama: 'Dispenser & galon air minum bersih, tidak bocor, air minum selalu tersedia', kritis: true, sla: 'HK8–10' },
-      { id: 'hk_sampah', nama: 'Sampah dibuang rutin ke TPS, tidak menumpuk', sla: 'HK3' },
-      { id: 'hk_halaman', nama: 'Lapangan olahraga & halaman rapi (rumput ≤ 5 cm, tanpa ilalang, sampah, atau genangan)', sla: 'HK6–7' },
-      { id: 'hk_perbaikan', nama: 'Kerusakan perlengkapan (kran, pintu, lampu, dll.) cepat dilaporkan dan diperbaiki', sla: 'HK14' },
       // Sikap & kinerja petugas (di luar SLA, tidak wajib)
       { id: 'hp_ramah', nama: 'Petugas housekeeping ramah dan sopan kepada penghuni', sla: 'Petugas', wajib: false, sub: 'Sikap & Kinerja Petugas Housekeeping' },
       { id: 'hp_etika', nama: 'Petugas menghormati privasi dan barang penghuni (mengetuk/izin sebelum masuk, tidak memindahkan barang pribadi)', sla: 'Petugas', wajib: false },
@@ -115,7 +110,8 @@ window.SURVEI = {
       { id: 'hp_respon', nama: 'Petugas cepat menindaklanjuti permintaan atau keluhan penghuni', sla: 'Petugas', wajib: false },
       { id: 'hp_apd', nama: 'Petugas memakai seragam dan APD (sarung tangan, masker) saat membersihkan toilet dan sampah', sla: 'Petugas', wajib: false }],
       masalah: { id: 'masalah_housekeeping', tanya: 'Dalam 1 bulan terakhir, masalah kebersihan apa yang pernah Anda temui di mess?',
-        opsi: ['Lantai licin atau ada genangan air', 'Kamar atau koridor berdebu / kotor', 'Toilet kotor, becek, atau berbau', 'Ada jentik di bak air', 'Galon kosong atau dispenser kotor/bocor', 'Sampah menumpuk', 'Halaman atau lapangan tidak terawat', 'Kerusakan (kran, pintu, lampu) lama tidak diperbaiki', 'Tidak ada masalah'] } }
+        // hanya hal yang TIDAK dinilai dengan skala di atas (SLA HK3, HK6–7, HK13, HK14)
+        opsi: ['Sampah menumpuk di kamar atau koridor', 'Ada jentik di bak air toilet', 'Lapangan olahraga atau halaman tidak terawat (rumput tinggi, ilalang, genangan)', 'Kerusakan (kran, pintu, lampu) lama tidak diperbaiki', 'Tidak ada masalah'] } }
   ],
 
   TREN: ['Lebih baik', 'Sama saja', 'Lebih buruk', 'Belum 6 bulan / tidak tahu'],

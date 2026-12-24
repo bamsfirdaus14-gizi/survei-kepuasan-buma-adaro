@@ -48,7 +48,7 @@ apps-script/Code.gs                     ← backend; tempel di Apps Script milik
 
 ## Butir Laundry & Housekeeping = poin SLA BUMA
 
-Butir penilaian laundry (8 SLA + 5 petugas) dan housekeeping (9 SLA + 5 petugas) mengikuti poin **Form Inspeksi SLA Laundry Mess & Housekeeping** PT BUMA (kode SLA tampil di dashboard).
+Butir penilaian laundry (6 skala + 4 petugas opsional + centang masalah) dan housekeeping (5 skala + 5 petugas opsional + centang masalah) mengikuti poin **Form Inspeksi SLA Laundry Mess & Housekeeping** PT BUMA (kode SLA tampil di dashboard).
 Hasil inspeksi bulanan diisi di `config.js` → `SLA_INSPEKSI` dan `BSC_MANUAL` (Kepatuhan SLA), lalu dibandingkan dengan persepsi penghuni di *Rekap & Visualisasi → Data HKL*.
 Jika butir diubah, jalankan `siapkanSheet` di Apps Script: kolom disusun ulang berdasarkan id sehingga data lama tidak bergeser.
 

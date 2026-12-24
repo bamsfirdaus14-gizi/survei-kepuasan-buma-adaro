@@ -71,9 +71,11 @@ window.SURVEI = {
       { id: 'pm_isi', nama: 'Kelengkapan isi (nasi, lauk, sayur, buah, air)' }] },
     // Butir Laundry & Housekeeping mengikuti poin SLA Form Inspeksi BUMA (sla = nomor poin pada form inspeksi)
     { id: 'laundry', nama: 'Laundry', grup: 'lh', komentar: 'komentar_laundry',
-      ket: 'Sesuai SLA Laundry Mess: same day service, tagging, laundry unlimited, serta pencucian sprei, sarung bantal/guling, keset dan selimut.', butir: [
-      { id: 'l_sameday', nama: 'Pakaian kembali di hari yang sama (same day service, 24 jam)', sla: 'L1–2' },
-      { id: 'l_tagging', nama: 'Pakaian diberi tagging number yang jelas', sla: 'L3–4' },
+      // ket & subAwal tampil di formulir untuk penghuni mess (bahasa responden, bukan istilah internal)
+      ket: 'Nilailah layanan laundry yang Anda terima selama tinggal di mess, mulai dari pakaian harian hingga sprei, sarung bantal/guling, keset, dan selimut.',
+      subAwal: 'Hasil Layanan Laundry', butir: [
+      { id: 'l_sameday', nama: 'Pakaian kembali di hari yang sama (paling lama 24 jam)', sla: 'L1–2' },
+      { id: 'l_tagging', nama: 'Setiap pakaian diberi label/nomor (tagging) yang jelas', sla: 'L3–4' },
       { id: 'l_utuh', nama: 'Pakaian kembali utuh, tidak rusak', kritis: true, sla: 'L5' },
       { id: 'l_noda', nama: 'Pakaian bersih, tidak ada noda', kritis: true, sla: 'L6' },
       { id: 'l_hilang', nama: 'Tidak ada pakaian hilang atau tertukar', kritis: true, sla: 'L7–8' },
@@ -87,7 +89,8 @@ window.SURVEI = {
       { id: 'lp_respon', nama: 'Petugas cepat menanggapi keluhan (pakaian telat, rusak, hilang, tertukar)', sla: 'Petugas' },
       { id: 'lp_rapi', nama: 'Petugas berpenampilan rapi, berseragam, dan bersih', sla: 'Petugas' }] },
     { id: 'housekeeping', nama: 'Housekeeping', grup: 'lh', komentar: 'komentar_housekeeping',
-      ket: 'Area: kamar, koridor, ruang TV, ruang makan, ruang & lapangan olahraga, klinik, tempat ibadah, ruang seni, area air minum, dan toilet mess.', butir: [
+      ket: 'Nilailah kebersihan area mess yang Anda gunakan sehari-hari: kamar, koridor, ruang TV, ruang makan, ruang dan lapangan olahraga, klinik, tempat ibadah, ruang seni, tempat air minum, dan toilet.',
+      subAwal: 'Kebersihan Area Mess', butir: [
       { id: 'hk_lantai', nama: 'Lantai bersih, tidak licin, tidak ada sampah atau genangan air', kritis: true, sla: 'HK1' },
       { id: 'hk_perabot', nama: 'Furniture, perabot & peralatan bersih, tidak berdebu', sla: 'HK2, HK5' },
       { id: 'hk_sampah', nama: 'Sampah dibuang rutin ke TPS, tidak menumpuk', sla: 'HK3' },

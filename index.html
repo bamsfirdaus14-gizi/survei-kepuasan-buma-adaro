@@ -166,7 +166,7 @@
       lh: {
         judul: 'Laundry & Housekeeping', html: () =>
           '<section class="card"><h2>Penilaian Laundry &amp; Housekeeping</h2><p class="ket">Khusus penghuni mess. Beri nilai setiap pernyataan.</p>' + keteranganSkala + '</section>' +
-          UNIT_LH.map((u) => '<section class="card"><h2>' + esc(u.nama) + '</h2>' + (u.ket ? '<p class="ket">' + esc(u.ket) + '</p>' : '') + u.butir.map((b) => (b.sub ? '<h3 class="sub-unit">' + esc(b.sub) + '</h3>' : (u.butir[0] === b && u.butir.some((x) => x.sub) ? '<h3 class="sub-unit">Standar Layanan (SLA)</h3>' : '')) + skala(b)).join('') +
+          UNIT_LH.map((u) => '<section class="card"><h2>' + esc(u.nama) + '</h2>' + (u.ket ? '<p class="ket">' + esc(u.ket) + '</p>' : '') + u.butir.map((b) => (b.sub ? '<h3 class="sub-unit">' + esc(b.sub) + '</h3>' : (u.butir[0] === b && u.subAwal ? '<h3 class="sub-unit">' + esc(u.subAwal) + '</h3>' : '')) + skala(b)).join('') +
             field('Komentar ' + u.nama, '<textarea name="' + u.komentar + '" maxlength="1000"></textarea>', { wajib: false, bantu: 'Opsional – saran atau keluhan' }) + '</section>').join('')
       },
       prioritas: {

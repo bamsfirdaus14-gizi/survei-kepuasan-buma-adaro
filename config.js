@@ -110,8 +110,8 @@ window.SURVEI = {
       { id: 'hp_respon', nama: 'Petugas cepat menindaklanjuti permintaan atau keluhan penghuni', sla: 'Petugas', wajib: false },
       { id: 'hp_apd', nama: 'Petugas memakai seragam dan APD (sarung tangan, masker) saat membersihkan toilet dan sampah', sla: 'Petugas', wajib: false }],
       masalah: { id: 'masalah_housekeeping', tanya: 'Dalam 1 bulan terakhir, masalah kebersihan apa yang pernah Anda temui di mess?',
-        // hanya hal yang TIDAK dinilai dengan skala di atas (SLA HK3, HK6–7, HK13, HK14)
-        opsi: ['Sampah menumpuk di kamar atau koridor', 'Ada jentik di bak air toilet', 'Lapangan olahraga atau halaman tidak terawat (rumput tinggi, ilalang, genangan)', 'Kerusakan (kran, pintu, lampu) lama tidak diperbaiki', 'Tidak ada masalah'] } }
+        // hanya hal yang TIDAK dinilai dengan skala di atas (SLA HK3, HK6–7). Jentik/bak air (HK13) dan perbaikan fasilitas (HK14) bukan lingkup Patra.
+        opsi: ['Sampah menumpuk di kamar atau koridor', 'Lapangan olahraga atau halaman tidak terawat (rumput tinggi, ilalang, genangan)', 'Tidak ada masalah'] } }
   ],
 
   TREN: ['Lebih baik', 'Sama saja', 'Lebih buruk', 'Belum 6 bulan / tidak tahu'],
@@ -161,7 +161,7 @@ window.SURVEI = {
     'Pelayanan': 'Atur refill prasmanan dan stok lauk hingga akhir jam makan (terutama pekerja pulang shift), tambah petugas di jam puncak, tetapkan alur tanggapan keluhan.',
     'Pack Meal': 'Evaluasi jadwal dan rute pengiriman, cek kerapatan kemasan dan suhu saat distribusi, gunakan checklist kelengkapan isi.',
     'Laundry': 'Jaga same day service 24 jam dan tagging setiap pakaian; cek noda, kerusakan dan kehilangan saat serah-terima; ganti/evaluasi parfum laundry (temuan SLA W4); patuhi jadwal cuci sprei, sarung bantal/guling, keset dan selimut 2 minggu sekali.',
-    'Housekeeping': 'Pastikan lantai kering dan tidak licin (temuan SLA W1), sampah dibuang ke TPS, dinding bebas sarang laba-laba; cek dispenser/galon dan bak toilet (jentik) setiap hari; laporkan dan perbaiki kerusakan kran, pintu, lampu ≤ 1×24 jam.'
+    'Housekeeping': 'Pastikan lantai kering dan tidak licin (temuan SLA W1), sampah kamar dan koridor dibuang rutin ke TPS, dinding bebas sarang laba-laba; cek kebersihan toilet serta dispenser/galon setiap hari; jaga halaman dan lapangan tetap rapi.'
   },
 
   // Tautan arsip analisis Google Form catering lama (opsional)

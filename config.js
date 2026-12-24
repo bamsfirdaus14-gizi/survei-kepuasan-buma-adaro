@@ -41,30 +41,35 @@ window.SURVEI = {
   // ---------------- Unit layanan yang dinilai ----------------
   // grup: 'catering' atau 'lh' (laundry & housekeeping). kritis = butir keamanan/higiene → penanda Threat.
   UNIT: [
-    { id: 'kualitas', nama: 'Kualitas Makanan', grup: 'catering', butir: [
+    { id: 'kualitas', nama: 'Kualitas Makanan', grup: 'catering',
+      ket: 'Nilailah makanan yang Anda santap: rasa, aroma, tampilan, tingkat kematangan, suhu saat disajikan, dan kesegaran bahannya.', butir: [
       { id: 'c_rasa', nama: 'Rasa makanan' },
       { id: 'c_aroma', nama: 'Aroma dan penampilan makanan' },
       { id: 'c_kematangan', nama: 'Tingkat kematangan', kritis: true },
       { id: 'c_suhu', nama: 'Suhu penyajian (panas/dingin sesuai)' },
       { id: 'c_kesegaran', nama: 'Kesegaran bahan makanan', kritis: true }] },
-    { id: 'menu', nama: 'Menu dan Gizi', grup: 'catering', butir: [
+    { id: 'menu', nama: 'Menu dan Gizi', grup: 'catering',
+      ket: 'Nilailah pilihan menu dan porsi yang disediakan: apakah bervariasi, cukup untuk kebutuhan kerja Anda, seimbang gizinya, dan sesuai selera.', butir: [
       { id: 'm_variasi', nama: 'Variasi menu (tidak monoton)' },
       { id: 'm_porsi', nama: 'Kecukupan porsi untuk kebutuhan kerja' },
       { id: 'm_gizi', nama: 'Keseimbangan gizi (nasi, lauk, sayur, buah)' },
       { id: 'm_sehat', nama: 'Ketersediaan pilihan menu sehat' },
       { id: 'm_selera', nama: 'Kesesuaian menu dengan selera' }] },
-    { id: 'kebersihan', nama: 'Kebersihan dan Keamanan Pangan', grup: 'catering', butir: [
+    { id: 'kebersihan', nama: 'Kebersihan dan Keamanan Pangan', grup: 'catering',
+      ket: 'Nilailah kebersihan ruang makan, alat makan dan minum, area prasmanan, serta petugas yang menyajikan makanan.', butir: [
       { id: 'k_ruang', nama: 'Kebersihan ruang makan' },
       { id: 'k_alat', nama: 'Kebersihan alat makan dan minum', kritis: true },
       { id: 'k_petugas', nama: 'Kebersihan dan kerapian petugas (APD, celemek, penutup kepala)', kritis: true },
       { id: 'k_saji', nama: 'Kebersihan area penyajian (prasmanan)', kritis: true }] },
-    { id: 'pelayanan', nama: 'Pelayanan', grup: 'catering', butir: [
+    { id: 'pelayanan', nama: 'Pelayanan', grup: 'catering',
+      ket: 'Nilailah pelayanan petugas catering saat jam makan, termasuk apakah makanan masih tersedia sampai jam makan berakhir.', butir: [
       { id: 'p_ramah', nama: 'Keramahan dan kesopanan petugas' },
       { id: 'p_cepat', nama: 'Kecepatan pelayanan' },
       { id: 'p_jam', nama: 'Ketepatan jam makan' },
       { id: 'p_tersedia', nama: 'Ketersediaan makanan hingga akhir jam makan' },
       { id: 'p_keluhan', nama: 'Tanggapan terhadap keluhan/masukan' }] },
-    { id: 'packmeal', nama: 'Pack Meal', grup: 'catering', opsional: true, butir: [
+    { id: 'packmeal', nama: 'Pack Meal', grup: 'catering', opsional: true,
+      ket: 'Diisi jika Anda menerima pack meal (makanan kemasan) di lokasi kerja. Jika tidak, centang pilihan di bawah ini.', butir: [
       { id: 'pm_waktu', nama: 'Ketepatan waktu pengiriman ke lokasi kerja' },
       { id: 'pm_kemasan', nama: 'Kondisi kemasan (rapat, tidak bocor)' },
       { id: 'pm_kondisi', nama: 'Kondisi makanan saat diterima (tidak basi/tumpah)', kritis: true },

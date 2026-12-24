@@ -133,14 +133,14 @@
       },
       catering: {
         judul: 'Penilaian Catering', html: () =>
-          '<section class="card"><h2>Penilaian Layanan Catering</h2><p class="ket">Beri nilai setiap pernyataan.</p>' + keteranganSkala + '</section>' +
-          UNIT_CAT.map((u) => '<section class="card" data-unit="' + u.id + '"><h2>' + esc(u.nama) + '</h2>' +
+          '<section class="card"><h2>Penilaian Layanan Catering</h2><p class="ket">Nilailah layanan catering yang Anda terima dalam 1 bulan terakhir. Pilih angka 1–5 untuk setiap pernyataan.</p>' + keteranganSkala + '</section>' +
+          UNIT_CAT.map((u) => '<section class="card" data-unit="' + u.id + '"><h2>' + esc(u.nama) + '</h2>' + (u.ket ? '<p class="ket">' + esc(u.ket) + '</p>' : '') +
             (u.opsional ? '<label class="opsi tidak-terima"><input type="checkbox" name="tanpa_packmeal" value="1"><span>Saya tidak menerima pack meal</span></label>' : '') +
             '<div class="isi-unit">' + u.butir.map(skala).join('') + '</div></section>').join('')
       },
       umum: {
         judul: 'Penilaian Umum', html: () =>
-          '<section class="card"><h2>Penilaian Umum Catering</h2>' +
+          '<section class="card"><h2>Penilaian Umum Catering</h2><p class="ket">Penilaian Anda secara keseluruhan terhadap layanan catering.</p>' +
           field('Secara keseluruhan, seberapa puas Anda dengan layanan catering?', '<div class="butir" style="border:0;padding:0">' +
             '<div class="pilihan">' + C.SKALA.map((s, i) => '<input type="radio" id="kes_' + (i + 1) + '" name="keseluruhan" value="' + (i + 1) + '"><label for="kes_' + (i + 1) + '"><b>' + (i + 1) + '</b>' + esc(s) + '</label>').join('') + '</div></div>', { cek: 'radio:keseluruhan' }) +
           field('Dibandingkan 6 bulan lalu, layanan catering saat ini...', opsiRadio('tren', C.TREN), { cek: 'radio:tren' }) +
@@ -149,7 +149,7 @@
       },
       saran: {
         judul: 'Saran Catering', html: () =>
-          '<section class="card"><h2>Saran dan Masukan Catering</h2>' +
+          '<section class="card"><h2>Saran dan Masukan Catering</h2><p class="ket">Tuliskan pendapat Anda dengan bahasa sendiri. Jawaban bersifat anonim dan membantu kami memperbaiki layanan.</p>' +
           field('Apa KESAN POSITIF yang Anda sukai dari layanan catering saat ini?', '<textarea name="c_positif" maxlength="1000"></textarea>', { cek: 'teks:c_positif' }) +
           field('Apa yang PALING PERLU DIPERBAIKI?', '<textarea name="c_perbaiki" maxlength="1000"></textarea>', { cek: 'teks:c_perbaiki' }) +
           field('Usulan menu baru atau ide peningkatan layanan', '<textarea name="c_usulan" maxlength="1000"></textarea>', { wajib: false }) +

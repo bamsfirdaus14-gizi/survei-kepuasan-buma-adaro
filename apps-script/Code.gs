@@ -60,7 +60,7 @@ const KOLOM = [
   ['l_hilang', 'Laundry – Tidak hilang/tertukar (SLA L7–8)'],
   ['l_noda', 'Laundry – Bersih, tidak ada noda (SLA L6)'],
   ['l_utuh', 'Laundry – Pakaian utuh, tidak rusak (SLA L5)'],
-  ['l_wangi', 'Laundry – Wangi bertahan lama'],
+  ['l_wangi', 'Laundry – Pakaian wangi'],
   ['lp_ramah', 'Petugas Laundry – Ramah & sopan'],
   ['lp_etika', 'Petugas Laundry – Menjaga privasi & barang penghuni'],
   ['lp_jujur', 'Petugas Laundry – Barang tertinggal dikembalikan utuh'],

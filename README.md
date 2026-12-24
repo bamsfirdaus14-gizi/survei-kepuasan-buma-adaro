@@ -58,3 +58,7 @@ Dashboard (`dashboard.html`) bisa dipasang di layar utama HP: tombol **Pasang ap
 File: `manifest-dashboard.webmanifest`, `sw.js` (scope `dashboard.html`), `assets/pwa.js`, `assets/ikon/`. Jika mengubah daftar file inti, naikkan nama `CACHE` di `sw.js`.
 
 **Setiap rilis:** naikkan nomor `?v=` pada tautan `config.js`, `assets/*.js` dan `assets/*.css` di `index.html` dan `dashboard.html`, supaya browser tidak memakai file lama dari cache.
+
+## SWOT, BCG, BSC & Integrasi per kelompok
+
+Keempat halaman analisis punya pilihan **Catering | HKL** dan dihitung terpisah (`Analisis.hitung(rows, C, { grup: 'catering' | 'lh' })`): hanya unit, data responden, dan KPI BSC kelompok itu. KPI `BSC_MANUAL` tanpa `asp` dihitung ke Catering; yang ber-`asp` Laundry/Housekeeping ke HKL. Cetak laporan mencetak kedua kelompok.

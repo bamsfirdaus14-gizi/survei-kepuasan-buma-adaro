@@ -33,8 +33,12 @@
     return Math.min(1, aktual / target);
   }
 
-  function hitung(rowsAsli, C) {
-    const rows = rowsAsli.map((r) => r._normal ? r : Object.assign(normal(r, C), { _normal: true }));
+  // opsi.grup = 'catering' | 'lh' → analisis khusus satu kelompok layanan (unit, data, dan KPI BSC kelompok itu saja)
+  function hitung(rowsAsli, C, opsi) {
+    const Cpenuh = C, grup = opsi && opsi.grup;
+    const rows0 = rowsAsli.map((r) => r._normal ? r : Object.assign(normal(r, Cpenuh), { _normal: true }));
+    if (grup) C = Object.assign({}, C, { UNIT: C.UNIT.filter((u) => u.grup === grup) });
+    const rows = grup ? rows0.filter((r) => grup === 'catering' ? r._cat : r._lh) : rows0;
     const rCat = rows.filter((r) => r._cat), rLH = rows.filter((r) => r._lh);
     const K = C.AMBANG_KUAT, L = C.AMBANG_LEMAH;
 
@@ -98,6 +102,7 @@
     const kpi = [
       ['Keuangan', 'Skor kecukupan porsi (nilai layanan)', 'Survei', 'skor', 'Naik', T.skor, mean(item('m_porsi')), 'Menu dan Gizi'],
       ['Keuangan', 'Responden mengalami kehabisan menu/porsi', 'Survei', '%', 'Turun', T.kehabisan, nIns ? pHabis * 100 : null, 'Pelayanan'],
+      ['Keuangan', 'Skor pakaian utuh, tidak rusak (risiko ganti rugi, SLA L5)', 'Survei', 'skor', 'Naik', T.skor, mean(item('l_utuh')), 'Laundry'],
       ['Pelanggan', 'Indeks Kepuasan Catering', 'Survei', '%', 'Naik', T.indeks, indeksCat, '(Catering)'],
       ['Pelanggan', 'Responden puas/sangat puas terhadap catering', 'Survei', '%', 'Naik', T.puas, vK.length ? 100 * vK.filter((x) => x >= 4).length / vK.length : null, '(Catering)'],
       ['Pelanggan', 'Net tren catering (lebih baik − lebih buruk)', 'Survei', '%', 'Naik', T.netTren, nTren ? 100 * (pBaik - pBuruk) : null, '(Catering)'],
@@ -119,7 +124,9 @@
       ['Pembelajaran & Pertumbuhan', 'Skor sikap & kinerja petugas housekeeping', 'Survei', 'skor', 'Naik', T.skor, rata(['hp_ramah', 'hp_etika', 'hp_disiplin', 'hp_respon', 'hp_apd'].map((id) => mean(item(id))).filter((v) => v != null)), 'Housekeeping']
     ].concat((C.BSC_MANUAL || []).map((m) => [m.p, m.kpi, 'Input manual (config.js)', m.sat, m.arah, m.target, m.aktual == null ? null : Number(m.aktual), m.asp || '(Umum)']));
     const PERSPEKTIF = ['Keuangan', 'Pelanggan', 'Proses Bisnis Internal', 'Pembelajaran & Pertumbuhan'];
-    const bscBaris = kpi.map((k) => ({ p: k[0], kpi: k[1], src: k[2], sat: k[3], arah: k[4], target: k[5], aktual: k[6], asp: k[7], c: capaian(k[4], k[5], k[6]) }))
+    const grupAsp = (asp) => asp === '(Catering)' || asp === '(Umum)' ? 'catering' : ((Cpenuh.UNIT.filter((u) => u.nama === asp)[0] || {}).grup || 'catering');
+    const bscBaris = kpi.map((k) => ({ p: k[0], kpi: k[1], src: k[2], sat: k[3], arah: k[4], target: k[5], aktual: k[6], asp: k[7], grup: grupAsp(k[7]), c: capaian(k[4], k[5], k[6]) }))
+      .filter((b) => !grup || b.grup === grup)
       .sort((a, b) => PERSPEKTIF.indexOf(a.p) - PERSPEKTIF.indexOf(b.p));
     const bscRing = PERSPEKTIF.map((p) => {
       const b = bscBaris.filter((x) => x.p === p && x.c !== null);
@@ -185,7 +192,7 @@
     };
 
     return {
-      rows: rows, n: rows.length, nCat: rCat.length, nLH: rLH.length, items: items, units: units,
+      grup: grup || null, rows: rows, n: rows.length, nCat: rCat.length, nLH: rLH.length, items: items, units: units,
       catering: { meanK: meanK, indeks: indeksCat, kat: kategoriIndeks(indeksCat), pPuas: vK.length ? vK.filter((x) => x >= 4).length / vK.length : null,
                   dist: [1, 2, 3, 4, 5].map((k) => vK.filter((x) => x === k).length), tren: tren, nTren: nTren, pBaik: pBaik, pBuruk: pBuruk,
                   insiden: insiden, nIns: nIns, nPangan: nPangan, pPangan: pPangan, pHabis: pHabis },

@@ -55,36 +55,61 @@ const KOLOM = [
   ['c_usulan', 'Usulan Catering'],
   ['c_keluhan', 'Keluhan/Kekhawatiran Catering'],
   ['sudah_isi_catering', 'Sudah Isi Survei Catering (jalur LH)'],
-  ['laundry_kebersihan', 'Laundry – Kebersihan laundry'],
-  ['laundry_kerapian', 'Laundry – Kerapian laundry'],
-  ['laundry_waktu', 'Laundry – Ketepatan waktu pelayanan laundry'],
+  ['l_sameday', 'Laundry – Same day service 24 jam (SLA L1–2)'],
+  ['l_tagging', 'Laundry – Tagging number jelas (SLA L3–4)'],
+  ['l_utuh', 'Laundry – Pakaian utuh, tidak rusak (SLA L5)'],
+  ['l_noda', 'Laundry – Bersih, tidak ada noda (SLA L6)'],
+  ['l_hilang', 'Laundry – Tidak hilang/tertukar (SLA L7–8)'],
+  ['l_wangi', 'Laundry – Wangi bertahan lama'],
+  ['l_sprei', 'Laundry – Sprei, sarung bantal & guling sesuai jadwal (SLA L9–14)'],
+  ['l_selimut', 'Laundry – Keset & selimut sesuai jadwal (SLA L15–20)'],
   ['komentar_laundry', 'Komentar Laundry'],
-  ['hk_kebersihan', 'Housekeeping – Kebersihan housekeeping (kamar, toilet, area mess)'],
-  ['hk_kerapian', 'Housekeeping – Kerapian housekeeping'],
-  ['hk_waktu', 'Housekeeping – Ketepatan waktu housekeeping'],
-  ['hk_pelayanan', 'Housekeeping – Pelayanan petugas housekeeping'],
+  ['hk_lantai', 'Housekeeping – Lantai bersih, tidak licin/genangan (SLA HK1)'],
+  ['hk_perabot', 'Housekeeping – Furniture & peralatan tidak berdebu (SLA HK2, HK5)'],
+  ['hk_sampah', 'Housekeeping – Sampah tidak menumpuk (SLA HK3)'],
+  ['hk_dinding', 'Housekeeping – Dinding, langit-langit, jendela bersih (SLA HK4)'],
+  ['hk_halaman', 'Housekeeping – Lapangan & halaman rapi (SLA HK6–7)'],
+  ['hk_air', 'Housekeeping – Dispenser & galon air minum (SLA HK8–10)'],
+  ['hk_toilet', 'Housekeeping – Toilet bersih, tidak becek/berbau (SLA HK11–12)'],
+  ['hk_bak', 'Housekeeping – Bak air tanpa jentik (SLA HK13)'],
+  ['hk_perbaikan', 'Housekeeping – Kerusakan cepat diperbaiki (SLA HK14)'],
   ['komentar_housekeeping', 'Komentar Housekeeping'],
   ['penting', 'Aspek Paling Penting']
 ];
 const MESS = ['Diamond', 'Emerald', 'Kalimaya', 'Ruby', 'Topaz', 'Zamrud', 'Saphire'];
 const JENIS = ['Catering + Laundry/HK', 'Catering', 'Laundry/HK'];
 const ID_CATERING = ["c_rasa", "c_aroma", "c_kematangan", "c_suhu", "c_kesegaran", "m_variasi", "m_porsi", "m_gizi", "m_sehat", "m_selera", "k_ruang", "k_alat", "k_petugas", "k_saji", "p_ramah", "p_cepat", "p_jam", "p_tersedia", "p_keluhan", "pm_waktu", "pm_kemasan", "pm_kondisi", "pm_isi"];
-const ID_LH = ["laundry_kebersihan", "laundry_kerapian", "laundry_waktu", "hk_kebersihan", "hk_kerapian", "hk_waktu", "hk_pelayanan"];
+const ID_LH = ["l_sameday", "l_tagging", "l_utuh", "l_noda", "l_hilang", "l_wangi", "l_sprei", "l_selimut", "hk_lantai", "hk_perabot", "hk_sampah", "hk_dinding", "hk_halaman", "hk_air", "hk_toilet", "hk_bak", "hk_perbaikan"];
 
 function siapkanSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(NAMA_SHEET);
   if (!sh) sh = ss.insertSheet(NAMA_SHEET);
   if (sh.getLastRow() < 2) sh.insertRowsAfter(1, 1);
-  if (sh.getMaxColumns() < KOLOM.length) sh.insertColumnsAfter(sh.getMaxColumns(), KOLOM.length - sh.getMaxColumns());
-  const lebar = Math.max(sh.getLastColumn(), KOLOM.length);
-  sh.getRange(1, 1, 2, lebar).clearContent();
-  // Baris 1 = judul kolom, baris 2 (tersembunyi) = id kolom yang dibaca dashboard
-  sh.getRange(1, 1, 2, KOLOM.length).setValues([KOLOM.map(function (k) { return k[1]; }), KOLOM.map(function (k) { return k[0]; })]);
-  sh.getRange(1, 1, 1, KOLOM.length).setFontWeight('bold').setBackground('#12355b').setFontColor('#ffffff').setWrap(true).setVerticalAlignment('middle');
+  // Susun ulang kolom berdasarkan id di baris 2 supaya data lama tidak bergeser saat butir berubah.
+  const lamaLebar = Math.max(1, sh.getLastColumn()), nData = Math.max(0, sh.getLastRow() - 2);
+  const idLama = sh.getRange(2, 1, 1, lamaLebar).getValues()[0].map(String);
+  const data = nData ? sh.getRange(3, 1, nData, lamaLebar).getValues() : [];
+  const idBaru = KOLOM.map(function (k) { return k[0]; });
+  // kolom lama yang tidak dipakai lagi tapi berisi data → disimpan di belakang sebagai arsip
+  const arsip = idLama.map(function (id, j) { return { id: id, j: j }; }).filter(function (x) {
+    return x.id && idBaru.indexOf(x.id) < 0 && data.some(function (r) { return r[x.j] !== '' && r[x.j] !== null; });
+  });
+  const lebar = KOLOM.length + arsip.length;
+  if (sh.getMaxColumns() < lebar) sh.insertColumnsAfter(sh.getMaxColumns(), lebar - sh.getMaxColumns());
+  const judul = KOLOM.map(function (k) { return k[1]; }).concat(arsip.map(function (x) { return 'Arsip – ' + x.id; }));
+  const ids = idBaru.concat(arsip.map(function (x) { return 'arsip_' + x.id; }));
+  const susun = data.map(function (r) {
+    return idBaru.map(function (id) { const j = idLama.indexOf(id); return j >= 0 ? r[j] : ''; }).concat(arsip.map(function (x) { return r[x.j]; }));
+  });
+  sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).clearContent();
+  sh.getRange(1, 1, 2, lebar).setValues([judul, ids]);
+  if (susun.length) sh.getRange(3, 1, susun.length, lebar).setValues(susun);
+  sh.getRange(3, 1, Math.max(1, susun.length), 1).setNumberFormat('dd/mm/yyyy hh:mm:ss');
+  sh.getRange(1, 1, 1, lebar).setFontWeight('bold').setBackground('#12355b').setFontColor('#ffffff').setWrap(true).setVerticalAlignment('middle');
   sh.setFrozenRows(1);
   sh.hideRows(2);
-  Logger.log('✅ Sheet "' + NAMA_SHEET + '" siap (' + KOLOM.length + ' kolom).');
+  Logger.log('✅ Sheet "' + NAMA_SHEET + '" siap (' + lebar + ' kolom, ' + susun.length + ' baris data dipertahankan' + (arsip.length ? ', ' + arsip.length + ' kolom arsip' : '') + ').');
 }
 
 function keluaran_(obj) {

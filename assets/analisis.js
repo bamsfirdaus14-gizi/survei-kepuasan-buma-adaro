@@ -45,12 +45,12 @@
       const ms = [], semuaNilai = [];
       u.butir.forEach((b) => {
         const v = basis.map((r) => r[b.id]).filter((x) => x != null);
-        if (!v.length) { items.push({ id: b.id, nama: b.nama, unit: u.nama, grup: u.grup, kritis: !!b.kritis, n: 0, mean: null, kat: null }); return; }
+        if (!v.length) { items.push({ id: b.id, nama: b.nama, unit: u.nama, grup: u.grup, kritis: !!b.kritis, sla: b.sla || '', n: 0, mean: null, kat: null }); return; }
         const mean = rata(v), puas = v.filter((x) => x >= 4).length / v.length, tdk = v.filter((x) => x <= 2).length / v.length;
         let kat;
         if (b.kritis && (mean < K || tdk >= C.AMBANG_TIDAK_PUAS)) kat = 'T';
         else if (mean >= K) kat = 'S'; else if (mean < L) kat = 'W'; else kat = 'O';
-        items.push({ id: b.id, nama: b.nama, unit: u.nama, grup: u.grup, kritis: !!b.kritis, n: v.length, mean: mean, puas: puas, tdk: tdk, kat: kat });
+        items.push({ id: b.id, nama: b.nama, unit: u.nama, grup: u.grup, kritis: !!b.kritis, sla: b.sla || '', n: v.length, mean: mean, puas: puas, tdk: tdk, kat: kat });
         ms.push(mean); semuaNilai.push.apply(semuaNilai, v);
       });
       const nRated = basis.filter((r) => u.butir.some((b) => r[b.id] != null)).length;
@@ -108,13 +108,15 @@
       ['Proses Bisnis Internal', 'Responden mengalami insiden keamanan pangan', 'Survei', '%', 'Turun', T.insiden, nIns ? pPangan * 100 : null, 'Kebersihan dan Keamanan Pangan'],
       ['Proses Bisnis Internal', 'Skor ketepatan jam makan', 'Survei', 'skor', 'Naik', T.skor, mean(item('p_jam')), 'Pelayanan'],
       ['Proses Bisnis Internal', 'Skor kondisi pack meal saat diterima', 'Survei', 'skor', 'Naik', T.skor, mean(item('pm_kondisi')), 'Pack Meal'],
-      ['Proses Bisnis Internal', 'Skor ketepatan waktu laundry', 'Survei', 'skor', 'Naik', T.skor, mean(item('laundry_waktu')), 'Laundry'],
-      ['Proses Bisnis Internal', 'Skor ketepatan waktu housekeeping', 'Survei', 'skor', 'Naik', T.skor, mean(item('hk_waktu')), 'Housekeeping'],
+      ['Proses Bisnis Internal', 'Skor same day service laundry (SLA L1–2)', 'Survei', 'skor', 'Naik', T.skor, mean(item('l_sameday')), 'Laundry'],
+      ['Proses Bisnis Internal', 'Skor pakaian tidak hilang/tertukar (SLA L7–8)', 'Survei', 'skor', 'Naik', T.skor, mean(item('l_hilang')), 'Laundry'],
+      ['Proses Bisnis Internal', 'Skor kebersihan toilet (SLA HK11–12)', 'Survei', 'skor', 'Naik', T.skor, mean(item('hk_toilet')), 'Housekeeping'],
+      ['Proses Bisnis Internal', 'Skor air minum & dispenser (SLA HK8–10)', 'Survei', 'skor', 'Naik', T.skor, mean(item('hk_air')), 'Housekeeping'],
       ['Pembelajaran & Pertumbuhan', 'Skor keramahan dan kesopanan petugas catering', 'Survei', 'skor', 'Naik', T.skor, mean(item('p_ramah')), 'Pelayanan'],
       ['Pembelajaran & Pertumbuhan', 'Skor kebersihan & APD petugas catering', 'Survei', 'skor', 'Naik', T.skor, mean(item('k_petugas')), 'Kebersihan dan Keamanan Pangan'],
       ['Pembelajaran & Pertumbuhan', 'Skor tanggapan terhadap keluhan', 'Survei', 'skor', 'Naik', T.skor, mean(item('p_keluhan')), 'Pelayanan'],
-      ['Pembelajaran & Pertumbuhan', 'Skor pelayanan petugas housekeeping', 'Survei', 'skor', 'Naik', T.skor, mean(item('hk_pelayanan')), 'Housekeeping']
-    ].concat((C.BSC_MANUAL || []).map((m) => [m.p, m.kpi, 'Input manual (config.js)', m.sat, m.arah, m.target, m.aktual == null ? null : Number(m.aktual), '(Umum)']));
+      ['Pembelajaran & Pertumbuhan', 'Skor respons perbaikan kerusakan (SLA HK14)', 'Survei', 'skor', 'Naik', T.skor, mean(item('hk_perbaikan')), 'Housekeeping']
+    ].concat((C.BSC_MANUAL || []).map((m) => [m.p, m.kpi, 'Input manual (config.js)', m.sat, m.arah, m.target, m.aktual == null ? null : Number(m.aktual), m.asp || '(Umum)']));
     const PERSPEKTIF = ['Keuangan', 'Pelanggan', 'Proses Bisnis Internal', 'Pembelajaran & Pertumbuhan'];
     const bscBaris = kpi.map((k) => ({ p: k[0], kpi: k[1], src: k[2], sat: k[3], arah: k[4], target: k[5], aktual: k[6], asp: k[7], c: capaian(k[4], k[5], k[6]) }))
       .sort((a, b) => PERSPEKTIF.indexOf(a.p) - PERSPEKTIF.indexOf(b.p));

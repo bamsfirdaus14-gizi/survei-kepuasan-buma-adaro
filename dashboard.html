@@ -260,7 +260,7 @@
     const PAL_G = ['#4285f4', '#ea4335', '#fbbc04', '#34a853', '#ff6d01', '#46bdc6', '#7b61ff', '#d1d1d6'];
     const PAL_U = ['#8fb4ef', '#f2a19b', '#86cfa0', '#f6cb7e', '#c4b1f0', '#8fd8cc', '#f5b8d6'];
     let subRekap = 'umum';
-    const idx = (m) => m == null ? null : (m - 1) / 4 * 100;
+    const idx = (m) => m == null ? null : m / 5 * 100; // sama dengan rumus Indeks Kepuasan di analisis.js
     function warnaSkor(v) {
       if (v == null) return { bg: '#f5f5f7', fg: '#aeaeb2' };
       if (v >= C.AMBANG_KUAT) return { bg: '#c9ebd4', fg: '#1d1d1f' };
@@ -278,7 +278,7 @@
         '</tbody></table></div><div class="legenda-heat"><span><i style="background:#c9ebd4"></i>≥ ' + koma(C.AMBANG_KUAT) + ' tercapai</span><span><i style="background:#ffe2ad"></i>' + koma(C.AMBANG_LEMAH) + '–' + koma(C.AMBANG_KUAT - 0.01) + ' mendekati</span><span><i style="background:#ffc9c4"></i>3,00–' + koma(C.AMBANG_LEMAH - 0.01) + ' belum</span><span><i style="background:#ff453a"></i>&lt; 3,00 kritis</span><span class="meta">arahkan kursor ke sel untuk jumlah data</span></div>';
     }
     function bagianRekap(no, judul, head, baris, idChart, catatan, tinggi) {
-      return '<section class="card rekap-baris"><div class="rekap-tabel"><h3>' + no + '. ' + esc(judul) + '</h3>' + tabel(head, baris, head.map((h, i) => i).filter((i) => i > 0 && !/status|kategori|unit|swot/i.test(head[i]))) + (catatan ? '<p class="meta">' + catatan + '</p>' : '') + '</div>' +
+      return '<section class="card rekap-baris"><div class="rekap-tabel"><h3>' + no + '. ' + esc(judul) + '</h3>' + tabel(head, baris, head.map((h, i) => i).filter((i) => i > 0 && !/status|kategori|unit|swot|sla|kelompok/i.test(head[i]))) + (catatan ? '<p class="meta">' + catatan + '</p>' : '') + '</div>' +
         '<div class="rekap-grafik"><div class="judul-grafik">' + esc(judul) + '</div><div class="chart-box"' + (tinggi ? ' style="height:' + tinggi + 'px"' : '') + '><canvas id="' + idChart + '"></canvas></div></div></section>';
     }
     const kartuGrafik = (no, judul, isiHtml, catatan) => '<section class="card"><h3 class="judul-bagian">' + no + '. ' + judul + '</h3>' + isiHtml + (catatan ? '<p class="meta">' + catatan + '</p>' : '') + '</section>';
@@ -350,6 +350,12 @@
       ['Waktu / refill / pelayanan', 'dekat', /refill|waktu|telat|lama|lambat|terlambat|kembali/i],
       ['Minyak / kesehatan', 'dekat', /minyak|berminyak|sehat|gizi|lemak/i],
       ['Kerapian / lipatan', 'dekat', /rapi|lipat|kusut|setrika/i],
+      ['Pewangi / parfum laundry', 'dekat', /wangi|parfum|pewangi|apek/i],
+      ['Noda / pakaian rusak', 'belum', /noda|luntur|robek|sobek|rusak/i],
+      ['Lantai licin / genangan', 'belum', /licin|genangan|becek/i],
+      ['Air minum / galon', 'belum', /galon|dispenser|air minum|bocor/i],
+      ['Jentik / bak air', 'belum', /jentik|nyamuk|bak air/i],
+      ['Sampah menumpuk', 'dekat', /sampah/i],
       ['Pakaian hilang / tertukar', 'belum', /hilang|tertukar|ketukar/i]
     ];
     const KOSONG_RE = /^(-|tidak ada|gak ada|ga ada|gaada|gk ada.*|aman|cukup|pertahankan|bagus.*|sdh bgus|sudah bagus|ok|oke|aku ngikut.*|ngikut.*|terserah.*|positif semua|all good|baik)\.?\s*$/i;
@@ -428,7 +434,8 @@
     }
     function butirTabelGrafik(no, g, id) {
       const it = H.items.filter((i) => i.mean != null && i.grup === g).sort((a, b) => a.mean - b.mean);
-      return { html: bagianRekap(no, 'Skor per Butir Penilaian', ['Butir', 'Unit', 'Skor', '% Puas', 'SWOT'], it.map((i) => [esc(A.singkat(i.nama)) + (i.kritis ? ' <span class="meta">(kritis)</span>' : ''), esc(i.unit), koma(i.mean), pct(i.puas), badge(i.kat)]), id, 'Diurutkan dari skor terendah. Garis putus-putus = target ' + koma(C.AMBANG_KUAT) + '.', Math.max(300, it.length * 24 + 50)),
+      const sla = g === 'lh';
+      return { html: bagianRekap(no, 'Skor per Butir Penilaian', ['Butir'].concat(sla ? ['SLA'] : []).concat(['Unit', 'Skor', '% Puas', 'SWOT']), it.map((i) => [esc(A.singkat(i.nama)) + (i.kritis ? ' <span class="meta">(kritis)</span>' : '')].concat(sla ? ['<span class="meta">' + esc(i.sla) + '</span>'] : []).concat([esc(i.unit), koma(i.mean), pct(i.puas), badge(i.kat)])), id, 'Diurutkan dari skor terendah. Garis putus-putus = target ' + koma(C.AMBANG_KUAT) + '.', Math.max(300, it.length * 24 + 50)),
         gambar: () => barH(id, it.map((i) => A.singkat(i.nama)), it.map((i) => +i.mean.toFixed(2)), it.map((i) => kpiSkor(i.mean)), { scales: { x: { min: 1, max: 5, ticks: { stepSize: 1 } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } } }) };
     }
     function aspekTabelGrafik(no, g, id) {
@@ -550,12 +557,26 @@
         kartu('Butir Ancaman (Threat)', nT, 'butir kebersihan kritis', nT ? 'merah' : 'hijau') +
         kartu('Butir Kelemahan', nW, 'skor rata-rata < ' + koma(C.AMBANG_LEMAH), nW ? 'kuning' : 'hijau') + '</div>';
       const a = aspekTabelGrafik(++no, 'lh', 'hAspek'); h += a.html; g.push(a.gambar);
+      const SL = C.SLA_INSPEKSI;
+      if (SL && SL.unit) {
+        const bar = SL.unit.map((x) => { const u = H.units.filter((v) => v.nama === x.nama)[0]; return { x: x, ind: u && u.mean != null ? +idx(u.mean).toFixed(1) : null }; });
+        h += bagianRekap(++no, 'Inspeksi SLA BUMA vs Persepsi Penghuni', ['Unit', 'Nilai SLA', 'Mingguan W1–W4', 'Indeks survei', 'Selisih'],
+          bar.map((b) => ['<b>' + esc(b.x.nama) + '</b>', '<span class="st ' + (b.x.bulan >= SL.target ? 'st-baik' : 'st-kurang') + '">' + b.x.bulan + '%</span>', b.x.minggu.map((v) => v < 100 ? '<b class="teks-merah">' + v + '</b>' : v).join(' · '),
+            b.ind == null ? '–' : koma(b.ind, 1) + '%', b.ind == null ? '–' : '<b class="' + (b.x.bulan - b.ind > 15 ? 'teks-merah' : '') + '">' + koma(b.ind - b.x.bulan, 1) + ' poin</b>']), 'hSla',
+          'Periode inspeksi ' + esc(SL.periode) + ' · target SLA ' + SL.target + '% · indeks survei = skor rata-rata dikonversi ke 0–100%. Selisih negatif besar berarti penghuni merasakan layanan lebih buruk daripada hasil inspeksi.<br><b>Temuan inspeksi:</b><br>' +
+          SL.unit.map((x) => esc(x.nama) + ' – ' + esc(x.temuan.join(' '))).join('<br>'));
+        g.push(() => gambar('hSla', { type: 'bar', data: { labels: bar.map((b) => b.x.nama), datasets: [
+          { label: 'Nilai inspeksi SLA', data: bar.map((b) => b.x.bulan), backgroundColor: bar.map((b) => b.x.bulan >= SL.target ? KPI.ok : KPI.belum), borderRadius: 6, maxBarThickness: 60 },
+          { label: 'Indeks kepuasan penghuni (arsir)', data: bar.map((b) => b.ind), backgroundColor: bar.map((b) => arsir(kpiIndeks(b.ind))), borderRadius: 6, maxBarThickness: 60 }] },
+          options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, labelData: { format: (v) => koma(v, v % 1 ? 1 : 0) + '%' } }, scales: { x: { grid: { display: false } }, y: { min: 0, max: 100, ticks: { callback: (v) => v + '%' } } } },
+          plugins: [garis('y', SL.target)] }));
+      }
       const messL = C.MESS.filter((m) => rows.some((r) => r.mess === m)), mr = messL.map((m) => rows.filter((r) => r.mess === m));
       const skM = messL.map((m, i) => ({ m: m, n: mr[i].length, l: rataButir(mr[i], idsUnit(C.UNIT.filter((u) => u.nama === 'Laundry')[0])).m, h: rataButir(mr[i], idsUnit(C.UNIT.filter((u) => u.nama === 'Housekeeping')[0])).m }));
       h += bagianRekap(++no, 'Skor HKL per Mess', ['Mess', 'Responden', 'Housekeeping', 'Laundry', 'Status'], skM.map((x) => [esc('Mess ' + x.m), x.n, koma(x.h), koma(x.l), statusSkor(A.rata([x.h, x.l].filter((v) => v != null)))]), 'hMess');
       g.push(() => gambar('hMess', { type: 'bar', data: { labels: skM.map((x) => x.m), datasets: [{ label: 'Housekeeping (polos)', data: skM.map((x) => x.h == null ? null : +x.h.toFixed(2)), backgroundColor: skM.map((x) => kpiSkor(x.h)), borderRadius: 3 }, { label: 'Laundry (arsir)', data: skM.map((x) => x.l == null ? null : +x.l.toFixed(2)), backgroundColor: skM.map((x) => arsir(kpiSkor(x.l))), borderRadius: 3 }] },
         options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, labelData: { format: (v) => koma(v, 2) } }, scales: { x: { grid: { display: false } }, y: { min: 1, max: 5, ticks: { stepSize: 1 } } } }, plugins: [garis('y', C.AMBANG_KUAT)] }));
-      if (messL.length) h += kartuGrafik(++no, 'Heatmap Mess × Butir HKL', heatmap('Mess', messL.map((m, i) => 'Mess ' + m + ' (' + mr[i].length + ')'), it.map((i) => i.unit + ': ' + A.singkat(i.nama).replace(/ (laundry|housekeeping).*$/i, '')), (i, j) => rataButir(mr[i], [it[j].id])));
+      if (messL.length) h += kartuGrafik(++no, 'Heatmap Mess × Butir HKL', heatmap('Mess', messL.map((m, i) => 'Mess ' + m + ' (' + mr[i].length + ')'), it.map((i) => (i.sla && i.sla !== 'Temuan' ? i.sla : (i.unit === 'Laundry' ? 'L' : 'HK')) + ' · ' + A.singkat(i.nama).split(' ').slice(0, 3).join(' ')), (i, j) => rataButir(mr[i], [it[j].id])));
       h += '<div class="grid2">' + kartuGrafik(++no, 'Tren Indeks HKL per Bulan', kanvas('hTren'), 'Warna titik = status KPI bulan itu.') + kartuGrafik(++no, 'Tren Skor Housekeeping & Laundry', kanvas('hTrenU')) + '</div>';
       g.push(() => trenIndeks('hTren', ['lh'], semua)); g.push(() => trenUnit('hTrenU', 'lh', semua));
       h += kartuGrafik(++no, 'Waterfall Indeks HKL', kanvas('hWf'), 'Mulai dari target ' + C.TARGET.indeks + '%; batang merah = unit yang menurunkan indeks di bawah target.'); g.push(() => waterfall('hWf', 'lh'));

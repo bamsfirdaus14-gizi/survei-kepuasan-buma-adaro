@@ -69,15 +69,28 @@ window.SURVEI = {
       { id: 'pm_kemasan', nama: 'Kondisi kemasan (rapat, tidak bocor)' },
       { id: 'pm_kondisi', nama: 'Kondisi makanan saat diterima (tidak basi/tumpah)', kritis: true },
       { id: 'pm_isi', nama: 'Kelengkapan isi (nasi, lauk, sayur, buah, air)' }] },
-    { id: 'laundry', nama: 'Laundry', grup: 'lh', komentar: 'komentar_laundry', butir: [
-      { id: 'laundry_kebersihan', nama: 'Kebersihan laundry', kritis: true },
-      { id: 'laundry_kerapian', nama: 'Kerapian laundry' },
-      { id: 'laundry_waktu', nama: 'Ketepatan waktu pelayanan laundry' }] },
-    { id: 'housekeeping', nama: 'Housekeeping', grup: 'lh', komentar: 'komentar_housekeeping', butir: [
-      { id: 'hk_kebersihan', nama: 'Kebersihan housekeeping (kamar, toilet, area mess)', kritis: true },
-      { id: 'hk_kerapian', nama: 'Kerapian housekeeping' },
-      { id: 'hk_waktu', nama: 'Ketepatan waktu housekeeping' },
-      { id: 'hk_pelayanan', nama: 'Pelayanan petugas housekeeping' }] }
+    // Butir Laundry & Housekeeping mengikuti poin SLA Form Inspeksi BUMA (sla = nomor poin pada form inspeksi)
+    { id: 'laundry', nama: 'Laundry', grup: 'lh', komentar: 'komentar_laundry',
+      ket: 'Sesuai SLA Laundry Mess: same day service, tagging, laundry unlimited, serta pencucian sprei, sarung bantal/guling, keset dan selimut.', butir: [
+      { id: 'l_sameday', nama: 'Pakaian kembali di hari yang sama (same day service, 24 jam)', sla: 'L1–2' },
+      { id: 'l_tagging', nama: 'Pakaian diberi tagging number yang jelas', sla: 'L3–4' },
+      { id: 'l_utuh', nama: 'Pakaian kembali utuh, tidak rusak', kritis: true, sla: 'L5' },
+      { id: 'l_noda', nama: 'Pakaian bersih, tidak ada noda', kritis: true, sla: 'L6' },
+      { id: 'l_hilang', nama: 'Tidak ada pakaian hilang atau tertukar', kritis: true, sla: 'L7–8' },
+      { id: 'l_wangi', nama: 'Pakaian wangi dan wanginya bertahan lama', sla: 'Temuan' },
+      { id: 'l_sprei', nama: 'Sprei, sarung bantal & guling dicuci sesuai jadwal (2 minggu sekali), bersih dan tidak rusak', sla: 'L9–14' },
+      { id: 'l_selimut', nama: 'Keset & selimut dicuci sesuai jadwal (2 minggu sekali), bersih dan tidak rusak', sla: 'L15–20' }] },
+    { id: 'housekeeping', nama: 'Housekeeping', grup: 'lh', komentar: 'komentar_housekeeping',
+      ket: 'Area: kamar, koridor, ruang TV, ruang makan, ruang & lapangan olahraga, klinik, tempat ibadah, ruang seni, area air minum, dan toilet mess.', butir: [
+      { id: 'hk_lantai', nama: 'Lantai bersih, tidak licin, tidak ada sampah atau genangan air', kritis: true, sla: 'HK1' },
+      { id: 'hk_perabot', nama: 'Furniture, perabot & peralatan bersih, tidak berdebu', sla: 'HK2, HK5' },
+      { id: 'hk_sampah', nama: 'Sampah dibuang rutin ke TPS, tidak menumpuk', sla: 'HK3' },
+      { id: 'hk_dinding', nama: 'Dinding, langit-langit & jendela bersih, tidak ada sarang laba-laba', sla: 'HK4' },
+      { id: 'hk_halaman', nama: 'Lapangan olahraga & halaman rapi (rumput ≤ 5 cm, tanpa ilalang, sampah, atau genangan)', sla: 'HK6–7' },
+      { id: 'hk_air', nama: 'Dispenser & galon air minum bersih, tidak bocor, air minum selalu tersedia', kritis: true, sla: 'HK8–10' },
+      { id: 'hk_toilet', nama: 'Toilet bersih, tidak becek, tidak berbau', kritis: true, sla: 'HK11–12' },
+      { id: 'hk_bak', nama: 'Bak air toilet bersih, tidak ada jentik', kritis: true, sla: 'HK13' },
+      { id: 'hk_perbaikan', nama: 'Kerusakan perlengkapan (kran, pintu, lampu, dll.) cepat dilaporkan dan diperbaiki', sla: 'HK14' }] }
   ],
 
   TREN: ['Lebih baik', 'Sama saja', 'Lebih buruk', 'Belum 6 bulan / tidak tahu'],
@@ -102,8 +115,23 @@ window.SURVEI = {
     { p: 'Keuangan', kpi: 'Realisasi food cost terhadap anggaran', sat: '%', arah: 'Turun', target: 100, aktual: null },
     { p: 'Keuangan', kpi: 'Sisa makanan (food waste) dari total produksi', sat: '%', arah: 'Turun', target: 10, aktual: null },
     { p: 'Proses Bisnis Internal', kpi: 'Sampel makanan uji lab memenuhi syarat', sat: '%', arah: 'Naik', target: 100, aktual: null },
-    { p: 'Pembelajaran & Pertumbuhan', kpi: 'Penjamah makanan sudah pelatihan higiene sanitasi', sat: '%', arah: 'Naik', target: 100, aktual: null }
+    { p: 'Pembelajaran & Pertumbuhan', kpi: 'Penjamah makanan sudah pelatihan higiene sanitasi', sat: '%', arah: 'Naik', target: 100, aktual: null },
+    // Hasil Form Inspeksi SLA BUMA (nilai bulanan). Perbarui tiap periode inspeksi.
+    { p: 'Proses Bisnis Internal', kpi: 'Kepatuhan SLA Laundry (inspeksi BUMA)', sat: '%', arah: 'Naik', target: 95, aktual: 99, asp: 'Laundry' },
+    { p: 'Proses Bisnis Internal', kpi: 'Kepatuhan SLA Housekeeping (inspeksi BUMA)', sat: '%', arah: 'Naik', target: 95, aktual: 98, asp: 'Housekeeping' }
   ],
+
+  // Rincian inspeksi SLA HKL terakhir – dibandingkan dengan persepsi penghuni di dashboard (Data HKL)
+  SLA_INSPEKSI: {
+    periode: '21 November – 20 Desember 2026',
+    target: 95,
+    unit: [
+      { nama: 'Laundry', bulan: 99, minggu: [100, 100, 100, 95], poin: 20,
+        temuan: ['W4 (20 Des): pakaian tidak wangi karena kualitas parfum kurang bagus, wangi tidak bertahan lama – 1 complaint (poin 2).'] },
+      { nama: 'Housekeeping', bulan: 98, minggu: [93, 100, 100, 100], poin: 14,
+        temuan: ['W1 (29 Nov, Mess Diamond, Zamrud, Emerald): lantai licin, ada genangan air (poin 1).'] }
+    ]
+  },
 
   REKOMENDASI: {
     'Kualitas Makanan': 'Tinjau resep standar dan bumbu, lakukan uji organoleptik sebelum penyajian, jaga suhu holding makanan panas minimal 60 °C.',
@@ -111,8 +139,8 @@ window.SURVEI = {
     'Kebersihan dan Keamanan Pangan': 'Perketat inspeksi sanitasi harian (alat makan, area saji), verifikasi APD dan higiene petugas, lakukan briefing keamanan pangan.',
     'Pelayanan': 'Atur refill prasmanan dan stok lauk hingga akhir jam makan (terutama pekerja pulang shift), tambah petugas di jam puncak, tetapkan alur tanggapan keluhan.',
     'Pack Meal': 'Evaluasi jadwal dan rute pengiriman, cek kerapatan kemasan dan suhu saat distribusi, gunakan checklist kelengkapan isi.',
-    'Laundry': 'Tetapkan standar waktu antar-jemput laundry, cek mutu cuci (noda, bau, pewangi) dan kerapian lipatan, buat log penerimaan/penyerahan per kamar.',
-    'Housekeeping': 'Perbarui jadwal dan checklist kebersihan kamar/toilet per mess, lakukan inspeksi supervisor harian, tindak lanjuti keluhan penghuni ≤ 1×24 jam.'
+    'Laundry': 'Jaga same day service 24 jam dan tagging setiap pakaian; cek noda, kerusakan dan kehilangan saat serah-terima; ganti/evaluasi parfum laundry (temuan SLA W4); patuhi jadwal cuci sprei, sarung bantal/guling, keset dan selimut 2 minggu sekali.',
+    'Housekeeping': 'Pastikan lantai kering dan tidak licin (temuan SLA W1), sampah dibuang ke TPS, dinding bebas sarang laba-laba; cek dispenser/galon dan bak toilet (jentik) setiap hari; laporkan dan perbaiki kerusakan kran, pintu, lampu ≤ 1×24 jam.'
   },
 
   // Tautan arsip analisis Google Form catering lama (opsional)

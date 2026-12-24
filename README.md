@@ -45,3 +45,9 @@ apps-script/Code.gs                     ← backend; tempel di Apps Script milik
 - **Ubah pertanyaan atau opsi**: edit `config.js`. Jika `id` butir berubah, ubah juga `KOLOM` di `Code.gs` dan jalankan `siapkanSheet`.
 - **Backend**: tempel `apps-script/Code.gs` di Apps Script, ganti `DASHBOARD_KEY`, lalu pilih **Terapkan → Kelola deployment → Edit → Versi baru**. URL-nya tetap sama.
 - **Mode demo**: kosongkan `SCRIPT_URL` di `config.js`. Data hanya tersimpan di browser, dan dashboard menyediakan tombol "Tambah 40 data contoh".
+
+## Butir Laundry & Housekeeping = poin SLA BUMA
+
+Butir penilaian laundry (8) dan housekeeping (9) mengikuti poin **Form Inspeksi SLA Laundry Mess & Housekeeping** PT BUMA (kode SLA tampil di dashboard).
+Hasil inspeksi bulanan diisi di `config.js` → `SLA_INSPEKSI` dan `BSC_MANUAL` (Kepatuhan SLA), lalu dibandingkan dengan persepsi penghuni di *Rekap & Visualisasi → Data HKL*.
+Jika butir diubah, jalankan `siapkanSheet` di Apps Script: kolom disusun ulang berdasarkan id sehingga data lama tidak bergeser.
